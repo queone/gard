@@ -28,7 +28,7 @@ To scope the run to selected commands:
 
 Use space-separated target names. Supported CODE stacks may retain package-wide shared-code validation while limiting target-specific checks, tests, artifacts, and installation to the selected targets.
 
-Run `./build.sh` without targets for repository-wide validation. Run `./build.sh --markdown` (`-m`) for a change pass that edits only Markdown files: it runs only the Markdown checks, refuses when any other file changed, and never counts as Package evidence. Follow the applicable stack guidance above for release-prep evidence, pre-change validation, and build-state reuse. Release-prep validation uses the package-wide form.
+Run `./build.sh` without targets for repository-wide validation. Run `./build.sh --markdown` (`-m`) for a change pass that edits only Markdown files: it runs only the Markdown checks, refuses when any file other than a Markdown file changed since the last commit, and never counts as Package evidence. Follow the applicable stack guidance above for release-prep evidence, pre-change validation, and build-state reuse. Release-prep validation uses the package-wide form.
 
 ## Independent Utility Versions
 
@@ -58,8 +58,10 @@ Note: the operator flow has two steps. Prep stops on a bare AC, AT, or IE identi
    - Exclude every AC reference outside the established release batch.
    - Rerun applicable validation before prep when Package evidence is missing or stale.
    - Run the stack-defined `./build.sh prep vX.Y.Z "message"` invocation.
-   - Keep Go prep free of canonical build, Go build, and Go dependency commands.
    - Use `--dry-run` or `-n` to inspect without writes.
+   - Keep Go prep free of canonical build, Go build, and Go dependency commands.
+   - Expect Go prep and release to write Git objects for their work-tree snapshots.
+   - Expect a declined Go release to leave unreachable snapshot objects for Git to prune.
 
    Before running prep, satisfy this repository's declared version-target contract and keep repository/package and independently versioned utility declarations aligned as required by its Project Practices.
 2. **Run the printed release command.**

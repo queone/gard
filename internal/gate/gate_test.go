@@ -106,3 +106,20 @@ func TestOwnScriptRefusesASymlinkedFolderAnywhereOnItsPath(t *testing.T) {
 		t.Errorf("a script behind a symlinked middle folder is accepted")
 	}
 }
+
+func TestControlReadsCountPerChainPart(t *testing.T) {
+	p := defaults(t)
+	for _, command := range []string{"cat AGENTS.md; govna version", "cat AGENTS.md && git status", "nl -ba AGENTS.md | sed -n '1,9p'",
+		"nl -ba AGENTS.md", "rg -n x AGENTS.md || true"} {
+		if r := Decide(p, Request{Tool: "Bash", Command: command, Fields: []string{"command"}}); r.Decision != None {
+			t.Errorf("%s: want none, got %+v", command, r)
+		}
+	}
+	for _, command := range []string{"cat AGENTS.md; cp x AGENTS.md", "cat AGENTS.md | sh", "cat AGENTS.md | govna x",
+		"f=AGENTS.md; sed -i s/a/b/ \"$f\"", "nl AGENTS.md > AGENTS.md.new && mv AGENTS.md.new AGENTS.md", "unknowncommand; cat AGENTS.md",
+		"alias cat=sd; cat AGENTS.md"} {
+		if r := Decide(p, Request{Tool: "Bash", Command: command, Fields: []string{"command"}}); r.Decision != Ask {
+			t.Errorf("%s: want ask, got %+v", command, r)
+		}
+	}
+}

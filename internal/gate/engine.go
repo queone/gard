@@ -22,8 +22,15 @@ const (
 	None  = "none"
 )
 
+// CodexShell is the tool of a Codex shell call before it runs: its confirmed forms need no decision, but nothing
+// passes as exempt or standing, since a Codex PreToolUse hook cannot allow.
+const CodexShell = "CodexShell"
+
 // Fields names the tool-input fields an exempt, standing, or confirmed form may carry.
 var Fields = set("command", "description", "timeout", "run_in_background")
+
+// CodexFields names the Codex request fields that only an exempt form whose codex object accepts them may carry.
+var CodexFields = set("sandbox_permissions", "justification")
 
 // Request is one shell tool call.
 type Request struct {
@@ -32,6 +39,8 @@ type Request struct {
 	Background bool
 	Fields     []string
 	Cwd        string
+	// Codex holds the values of the Codex-only fields a Codex request carries; it is nil for any other agent.
+	Codex map[string]string
 }
 
 // Result is the decision for one call, with its reason, the gates that applied, and the programs it names.
@@ -40,69 +49,80 @@ type Result struct {
 	Reason   string
 	Gates    []string
 	Programs []string
+	// Native tells that an ask comes only from gates whose command a generated Codex rule prompts for as spelled.
+	Native bool
 }
 
 type finding struct {
-	gate string
-	text string
+	gate   string
+	text   string
+	native bool
 }
 
 type engine struct {
 	p     *policy.Policy
 	found []finding
+	rules []Rule
 }
 
 func (e *engine) add(gate, text string) {
-	e.found = append(e.found, finding{gate, text})
+	e.found = append(e.found, finding{gate: gate, text: text})
 }
 
-// Decide answers the decision for a shell tool call. Only Bash may use an exemption, a standing form, or a
-// confirmed form; a Monitor call is checked against the gates alone.
+// Decide answers the decision for a shell tool call. Only Bash may use an exemption or a standing form; Bash and a
+// Codex shell call may use a confirmed form; a Monitor call is checked against the gates alone.
 func Decide(p *policy.Policy, req Request) Result {
 	file, err := shell.Parse(req.Command)
 	if err != nil {
 		return Result{Decision: Ask, Gates: []string{"parser"},
 			Reason: fmt.Sprintf("the parser rejects this command, so gard cannot read it (%s).", firstLine(err.Error()))}
 	}
-	e := &engine{p: p}
+	e := &engine{p: p, rules: Rules(p)}
 	programs := Programs(p, file)
 	fields := true
 	for _, field := range req.Fields {
-		if !Fields[field] {
+		if !Fields[field] && !(req.Codex != nil && CodexFields[field]) {
 			fields = false
 		}
 	}
 	bash := req.Tool == "Bash"
-	shortcuts := bash && fields && !e.addedGates(file)
-	if shortcuts {
+	shortcuts := (bash || req.Tool == CodexShell) && fields && !e.addedGates(file)
+	if shortcuts && bash {
 		if name, ok := e.exemption(req, file); ok {
 			return Result{Decision: Allow, Gates: []string{"exemption:" + name}, Programs: programs,
 				Reason: fmt.Sprintf("this repository's own script in its exact form matches the exemption %q.", name)}
 		}
-		if !req.Background && e.standing(req.Command, file) {
+		if !req.Background && len(req.Codex) == 0 && e.standing(req.Command, file) {
 			return Result{Decision: Allow, Gates: []string{"standing"}, Programs: programs,
 				Reason: "this exact standing-tool or cloud-read form matches the policy."}
 		}
-		if e.confirmedLine(file.Stmts) {
-			return Result{Decision: None, Gates: []string{"confirmed"}, Programs: programs}
-		}
 	}
-	exempt := e.quiet(file)
-	if shortcuts {
-		for _, stmt := range file.Stmts {
-			for _, part := range e.unconfirmed(stmt) {
-				e.walk(part, exempt, false)
-			}
+	if shortcuts && len(req.Codex) == 0 && e.confirmedLine(file.Stmts) {
+		return Result{Decision: None, Gates: []string{"confirmed"}, Programs: programs}
+	}
+	// A part of a line counts as reading when it and every part before it change nothing in the shell, so no
+	// earlier command can redefine the reader; a later part cannot, so it no longer takes the read away. A pipe
+	// stays whole.
+	clean := true
+	for _, stmt := range file.Stmts {
+		parts := chain(stmt)
+		if shortcuts {
+			parts = e.unconfirmed(stmt)
 		}
-	} else {
-		e.walk(file, exempt, false)
+		for _, part := range parts {
+			quiet := e.quiet(part)
+			e.walk(part, clean && quiet, false)
+			clean = clean && quiet
+		}
 	}
 	if len(e.found) == 0 {
 		return Result{Decision: None, Programs: programs}
 	}
 	var seen []string
 	var gates []string
+	native := true
 	for _, f := range e.found {
+		native = native && f.native
 		if !slices.Contains(seen, f.text) {
 			seen = append(seen, f.text)
 		}
@@ -123,7 +143,7 @@ func Decide(p *policy.Policy, req Request) Result {
 		background = "yes"
 	}
 	lines = append(lines, "Background: "+background+".")
-	return Result{Decision: Ask, Reason: strings.Join(lines, "\n"), Gates: gates, Programs: programs}
+	return Result{Decision: Ask, Reason: strings.Join(lines, "\n"), Gates: gates, Programs: programs, Native: native}
 }
 
 // addedGates answers whether a call in a command line meets a command or variable gate that a user or repository

@@ -1,5 +1,5 @@
-// Command gard guards coding agents' tool calls with hard gates. It answers Claude Code's PreToolUse hook, and
-// prints the decision for one command or the merged policy for a folder.
+// Command gard guards coding agents' tool calls with hard gates. It answers Claude Code's and Codex's hooks, prints
+// Codex's native rules, and prints the decision for one command or the merged policy for a folder.
 package main
 
 import (
@@ -12,11 +12,12 @@ import (
 	"strings"
 
 	"github.com/queone/gard/internal/claude"
+	"github.com/queone/gard/internal/codex"
 	"github.com/queone/gard/internal/gate"
 	"github.com/queone/gard/internal/policy"
 )
 
-const programVersion = "0.1.0"
+const programVersion = "0.2.0"
 
 // maxInput bounds one hook input.
 const maxInput = 4 << 20
@@ -56,6 +57,8 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer, getenv func(s
 		return 0
 	case "hook":
 		return hook(args[1:], stdin, stdout, stderr, getenv, color)
+	case "rules":
+		return rules(args[1:], stdout, stderr, getenv, color)
 	case "check":
 		return check(args[1:], stdout, stderr, getenv, color)
 	case "policy":
@@ -81,18 +84,42 @@ func hook(args []string, stdin io.Reader, stdout, stderr io.Writer, getenv func(
 		fmt.Fprint(stdout, render(pages["hook"], color))
 		return 0
 	}
-	if len(args) != 1 || args[0] != "claude" {
-		return usage(stderr, "hook needs one agent name: gard hook claude")
+	if len(args) != 1 || (args[0] != "claude" && args[0] != "codex") {
+		return usage(stderr, "hook needs one agent name: gard hook claude, or gard hook codex")
 	}
 	input, err := io.ReadAll(io.LimitReader(stdin, maxInput))
 	if err != nil {
 		input = nil
 	}
-	out := claude.Handle(input, claude.Env{Getenv: getenv, Home: home(getenv), Log: true})
+	env := claude.Env{Getenv: getenv, Home: home(getenv), Log: true}
+	var out []byte
+	if args[0] == "codex" {
+		out = codex.Handle(input, env)
+	} else {
+		out = claude.Handle(input, env)
+	}
 	if _, err := stdout.Write(out); err != nil {
-		fmt.Fprintf(stderr, "gard: write the hook answer: %v; Claude Code blocks the call when the hook fails\n", err)
+		fmt.Fprintf(stderr, "gard: write the hook answer: %v; the agent treats a failed hook by its own settings\n", err)
 		return 1
 	}
+	return 0
+}
+
+// rules prints the Codex rules file for the default and user policies; a repository policy has no user-level rule.
+func rules(args []string, stdout, stderr io.Writer, getenv func(string) string, color bool) int {
+	if len(args) == 1 && isHelp(args[0]) {
+		fmt.Fprint(stdout, render(pages["rules"], color))
+		return 0
+	}
+	if len(args) != 1 || args[0] != "codex" {
+		return usage(stderr, "rules needs one agent name: gard rules codex")
+	}
+	p, err := policy.Load(getenv, home(getenv), "")
+	if err != nil {
+		fmt.Fprintf(stderr, "gard: rules: %v\n", err)
+		return 1
+	}
+	fmt.Fprint(stdout, gate.RenderRules(gate.Rules(p), programVersion))
 	return 0
 }
 

@@ -33,6 +33,8 @@ var mainPage = page{
 	usage: []string{"gard COMMAND [OPTIONS]"},
 	commands: []row{
 		{"hook claude", "Answer one Claude Code PreToolUse hook input on stdin; writes only the local log"},
+		{"hook codex", "Answer one Codex hook input on stdin; writes only the local log"},
+		{"rules codex", "Print the Codex rules file for the default and user policies; changes no files"},
 		{"check COMMAND", "Print the decision for one shell command; changes no files"},
 		{"policy", "Print the merged policy that applies in a folder; changes no files"},
 		{"help [COMMAND]", "Print this help, or the help of one command; changes no files"},
@@ -47,10 +49,15 @@ var mainPage = page{
 
 var pages = map[string]page{
 	"hook": {
-		usage: []string{"gard hook claude"},
+		usage: []string{"gard hook claude", "gard hook codex"},
 		examples: []string{
 			`printf '%s' '{"tool_name":"Bash","tool_input":{"command":"git push"}}' | gard hook claude`,
+			`printf '%s' '{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"env git push"}}' | gard hook codex`,
 		},
+	},
+	"rules": {
+		usage:    []string{"gard rules codex"},
+		examples: []string{"gard rules codex > safety.rules"},
 	},
 	"check": {
 		usage: []string{"gard check [-d DIR] [-b] -- COMMAND"},

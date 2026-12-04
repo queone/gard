@@ -98,7 +98,7 @@ func (e *engine) exemption(req Request, file *syntax.File) (string, bool) {
 			continue
 		}
 		for _, form := range ex.Forms {
-			if matchForm(form, words[1:], raw[1:], req.Background) {
+			if matchForm(form, words[1:], raw[1:], req.Background) && codexFields(form, req.Codex) {
 				return ex.Name, true
 			}
 		}
@@ -153,6 +153,22 @@ func originURL(root string) (string, bool) {
 		return "", false
 	}
 	return "", false
+}
+
+// codexFields answers whether a form accepts the Codex-only fields a request carries: sandbox_permissions only with
+// the form's exact value, and a justification only when the form allows one.
+func codexFields(form policy.Form, fields map[string]string) bool {
+	for field, value := range fields {
+		switch {
+		case form.Codex == nil:
+			return false
+		case field == "sandbox_permissions" && (form.Codex.SandboxPermissions == "" || value != form.Codex.SandboxPermissions):
+			return false
+		case field == "justification" && !form.Codex.Justification:
+			return false
+		}
+	}
+	return true
 }
 
 func matchForm(form policy.Form, words, raw []string, background bool) bool {

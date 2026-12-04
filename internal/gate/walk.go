@@ -127,6 +127,8 @@ func (e *engine) call(call *syntax.CallExpr) {
 	}
 	b := base(name)
 	words, plain := shell.Words(args)
+	before := len(e.found)
+	defer e.markNative(before, start == 0 && len(call.Assigns) == 0, call.Args)
 	switch {
 	case e.cloud(words, plain):
 		e.add("cloud", "a cloud call other than a read, or a standing-tool call that names a sensitive path: "+text)
@@ -138,6 +140,22 @@ func (e *engine) call(call *syntax.CallExpr) {
 		e.gh(args, text)
 	}
 	e.gates(words, plain, text)
+}
+
+// nativeGates names the gates whose command a generated Codex rule can prompt for.
+var nativeGates = set("git", "gh", "release", "cloud", "gate")
+
+// markNative marks each finding from index before on as native when its gate has Codex rules and the command, run
+// directly with no wrapper or assignment, starts with a rule's words as spelled.
+func (e *engine) markNative(before int, direct bool, args []*syntax.Word) {
+	if !direct || len(e.rules) == 0 {
+		return
+	}
+	words, plain := shell.Words(args)
+	native := Native(e.rules, words, plain)
+	for i := before; i < len(e.found); i++ {
+		e.found[i].native = native && nativeGates[e.found[i].gate]
+	}
 }
 
 // gates checks a command against the policy's added command-prefix gates.

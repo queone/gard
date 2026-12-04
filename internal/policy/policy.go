@@ -75,6 +75,8 @@ type Gate struct {
 	Words  [][]string
 	Reason string
 	Source string
+	// Repo marks a gate of a repository policy, which no user-level Codex rule can express.
+	Repo bool
 }
 
 // Variable is a variable-name prefix whose assignment asks.
@@ -95,6 +97,15 @@ type Exemption struct {
 type Form struct {
 	Args       []Slot
 	Background string
+	// Codex, when set, names the Codex-only fields the form accepts; a call that carries one needs it.
+	Codex *Codex
+}
+
+// Codex names the Codex request fields an exempt form accepts: sandbox_permissions with exactly this value when it
+// is not empty, and a justification of any text when Justification is set.
+type Codex struct {
+	SandboxPermissions string
+	Justification      bool
 }
 
 // Slot is one argument of a form. Exactly one field is set.
@@ -193,7 +204,8 @@ type userFile struct {
 		} `json:"tools"`
 	} `json:"standing"`
 	Confirmed *struct {
-		Forms [][]string `json:"forms"`
+		Forms    [][]string `json:"forms"`
+		Families []string   `json:"families"`
 	} `json:"confirmed"`
 	Exemptions []exemptionFile `json:"exemptions"`
 	Log        *struct {
@@ -211,6 +223,10 @@ type exemptionFile struct {
 type formFile struct {
 	Args       []slotFile `json:"args"`
 	Background string     `json:"background"`
+	Codex      *struct {
+		SandboxPermissions string `json:"sandbox_permissions"`
+		Justification      bool   `json:"justification"`
+	} `json:"codex"`
 }
 
 type slotFile struct {
@@ -430,8 +446,12 @@ func (p *Policy) addRepo(data []byte, source string) error {
 	if f.Schema != Schema {
 		return fmt.Errorf("schema %q; this gard reads %q", f.Schema, Schema)
 	}
+	first := len(p.Gates)
 	if err := p.addGates(f.Gates, f.Variables, f.Control, source); err != nil {
 		return err
+	}
+	for i := first; i < len(p.Gates); i++ {
+		p.Gates[i].Repo = true
 	}
 	p.Sources = append(p.Sources, source)
 	return nil
@@ -457,6 +477,12 @@ func (p *Policy) addUser(data []byte, source string) error {
 		}
 	}
 	if f.Confirmed != nil {
+		for _, family := range f.Confirmed.Families {
+			if !Families[family] {
+				return fmt.Errorf("confirmed family %q: gard knows no such family", family)
+			}
+			p.Families[family] = true
+		}
 		for _, form := range f.Confirmed.Forms {
 			if len(form) == 0 || form[0] == "" {
 				return errors.New("a confirmed form needs at least its command word")
@@ -544,6 +570,12 @@ func buildExemption(e exemptionFile) (Exemption, error) {
 	}
 	for _, f := range e.Forms {
 		form := Form{Background: f.Background}
+		if f.Codex != nil {
+			if f.Codex.SandboxPermissions == "" && !f.Codex.Justification {
+				return out, fmt.Errorf("exemption %q: a codex object needs sandbox_permissions or justification", e.Name)
+			}
+			form.Codex = &Codex{SandboxPermissions: f.Codex.SandboxPermissions, Justification: f.Codex.Justification}
+		}
 		switch f.Background {
 		case "required", "allowed", "forbidden":
 		default:

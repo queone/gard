@@ -69,6 +69,17 @@ func (e *engine) unconfirmed(stmt *syntax.Stmt) []*syntax.Stmt {
 	return []*syntax.Stmt{stmt}
 }
 
+// chain answers each part of a bare && or || chain, or the statement itself.
+func chain(stmt *syntax.Stmt) []*syntax.Stmt {
+	bare := !stmt.Background && !stmt.Coprocess && !stmt.Negated && len(stmt.Redirs) == 0
+	if bin, ok := stmt.Cmd.(*syntax.BinaryCmd); ok && bare {
+		if op := bin.Op.String(); op == "&&" || op == "||" {
+			return append(chain(bin.X), chain(bin.Y)...)
+		}
+	}
+	return []*syntax.Stmt{stmt}
+}
+
 // confirmedStatement collects the words of each simple command in a statement made only of simple commands joined
 // by pipes, &&, or ||, with no background mark, redirection, negation, or assignment.
 func (e *engine) confirmedStatement(stmt *syntax.Stmt, lines *[][]string) bool {

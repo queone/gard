@@ -2,6 +2,42 @@
 
 One section per release, newest first: what the release added, changed, removed, or deferred in the product, its design, and its code, and why. Governance, toolchain, and release mechanics stay in `CHANGELOG.md` and git. Settled design is in `arch.md`. Search it to learn why a release changed the product.
 
+## v0.2.0
+
+Added:
+- `gard hook codex` answers the Codex `PreToolUse` and `PermissionRequest` hooks.
+- A Codex hook cannot prompt, so gard leaves a gated command in its plain spelling to a Codex prompt rule,
+  and denies every other spelling.
+- `gard rules codex` prints Codex prefix rules that prompt for each gate a prefix can express.
+- Each rule names its command bare and in `/usr/bin`, `/bin`, `/usr/local/bin`, and `/opt/homebrew/bin`.
+- gard denies an `apply_patch` edit that touches a control path, or one it cannot read.
+- On `PermissionRequest`, gard approves only an exempt form, a standing form, a confirmed read,
+  or a `build.sh` call that is not a release.
+- An exemption form may carry a `codex` object that names its accepted `sandbox_permissions` and `justification`.
+- A user policy's `confirmed.families` list turns on read families that the default leaves off, such as `curl-read`.
+- `nl` counts as a command that only reads.
+- gard logs each Codex decision with agent `codex` and its event.
+
+Changed:
+- A read of a control path counts per part of a `;`, `&&`, or `||` chain,
+  while every earlier part leaves the shell unchanged; Claude Code calls get this too.
+
+Decisions:
+- In Codex, gard denies a shell command that writes a control path, since the hook cannot ask.
+- The session-start size warning stays with the previous Codex guard.
+- The `codex` object stays inside `gard-policy-v1`, so every current policy stays valid.
+- `gard rules codex` reads only the default and user policies, since the rules file is user-level.
+- `curl-read` stays off in the default policy; the user policy turns it on.
+- The Director accepted the replay differences against the previous Codex guard and Claude Code guard.
+
+Deferred:
+- Resolving a relative path after `cd` waits for a later release.
+
+Risks:
+- Codex denies a repository-policy gate in every spelling, since no generated rule covers it.
+- Codex now denies `python3 -c` reads, reads after an unknown command, and `$HOME`-expanded control paths.
+- A chain that reads a control path and then runs other quiet commands no longer asks in Claude Code.
+
 ## v0.1.0
 
 Added:

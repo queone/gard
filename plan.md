@@ -10,8 +10,6 @@ repository without govna, or a machine without any user file, gets the same defa
 
 Ideas captured for future reference. [`govna/development-cycle.md`](govna/development-cycle.md) `## Notes` holds the rules for these items.
 
-- IE1: Add the Codex adapter: its `PreToolUse` and `PermissionRequest` events, Codex rules generated from the same policy with tests that show they keep its meaning, and the control-file gate. A Codex `PreToolUse` hook receives `apply_patch` with its patch text but cannot ask, so gard denies a patch that touches a control path until a supported approval route exists. Test freeze precedence, combined native rules and hooks with saved allows, and registration, trust, restart, and rollback.
-
 - IE2: Report agent prompts automatically: a read-only report of each gate decision by agent, repository, gate, and program, with a prompt budget measured against a baseline, and a flag for each gate that prompts often and is never refused. State its coverage limits: a guard log cannot show every prompt the harness displayed or how the person answered.
 
 - IE3: Add a coverage map: for each governance rule that needs a person's authority, the gard gate that backs it, chosen by the governance version that a repository's govna metadata records. The map only reports and never changes a decision.

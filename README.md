@@ -1,11 +1,10 @@
 # gard
 
 gard guards a coding agent's tool calls with a small set of hard gates.
-It runs as Claude Code's `PreToolUse` hook.
+It runs as Claude Code's `PreToolUse` hook, and as Codex's `PreToolUse` and `PermissionRequest` hooks.
 It denies every tool call while a freeze file exists.
-It sends each hard-gated shell command to your permission prompt, and it leaves every other call to Claude Code's
-own rules and auto mode.
-Codex support is planned.
+It sends each hard-gated shell command to your permission prompt, and it leaves every other call to the agent's own
+rules.
 
 ## Why
 
@@ -29,6 +28,8 @@ The built-in default policy holds these gates:
   A read that reveals a secret or writes a file still asks.
 - **Control paths**: a word that names an agent control file, such as an `AGENTS.md`, a Claude settings or hooks
   file, the freeze folder, or a gard policy, outside a command that only reads it.
+  Each part of a `;`, `&&`, or `||` chain counts on its own while no earlier part can change what a command
+  does, so `cat AGENTS.md && git status` reads, but `alias cat=sd; cat AGENTS.md` asks.
   The gard policy paths include the folder of the user policy gard loads, wherever `XDG_CONFIG_HOME` points.
 - **Unreadable commands**: a command word that is not plain text, a syntax form gard does not know, or a command
   the parser rejects.
@@ -77,6 +78,8 @@ gard merges up to three policy files, all in the schema `gard-policy-v1`:
 1. The default policy, built into the binary, holds the gates above and no grant for any user.
 2. The user policy, `$XDG_CONFIG_HOME/gard/policy.json` or `~/.config/gard/policy.json`, is optional.
    It may add standing tools, confirmed read forms, gates, control patterns, log settings, and exemptions.
+   Its `confirmed.families` list turns on read families that the default leaves off, such as `curl-read` for a
+   plain `https` curl read; an unknown family makes the policy unusable.
    [`examples/user-policy.json`](examples/user-policy.json) shows each part.
 3. The repository policy, `.gard/policy.json` at a repository's root, is optional and can only add gates:
    command prefixes, variable-name prefixes, and control patterns.
@@ -114,10 +117,32 @@ an ARN, a GitHub owner other than the module's, and each word of an optional pri
 `$XDG_CONFIG_HOME/gard/private-words.txt`, one word per line.
 `./build.sh` and release validation run it before any tag or push.
 
+## Register with Codex
+
+A Codex hook cannot show a prompt, so gard guards Codex in two parts:
+
+- Codex's native rules prompt for each hard-gated command in its plain spelling, such as `git push`.
+  `gard rules codex` prints those rules from the default and user policies; save its output as a file in Codex's
+  `rules` folder, and print it again after each change of the user policy.
+- gard's hook denies every hard-gated command spelled so that no rule matches it, such as `env git push` or
+  `git -C x push`, every shell write to a control path, and every `apply_patch` edit that touches a control path.
+  The reason says how to spell the command so Codex's own prompt applies.
+  Codex makes no control-file edit; you make those edits yourself.
+
+When Codex asks to run a command outside its sandbox, gard approves an exempt form, a standing form, a confirmed
+read, and a `build.sh` call that is not a release, and leaves every other request to Codex.
+An exempt form accepts Codex's `sandbox_permissions` and `justification` fields only when its `codex` object names
+them.
+A repository policy gate has no native rule, so Codex denies its command.
+
+Merge [`examples/codex-hooks.json`](examples/codex-hooks.json) into Codex's `hooks.json`, set the hook command to the
+path of your `gard` binary, and restart Codex.
+
 ## Rollback
 
 To stop using gard, remove its entry from the `PreToolUse` hooks in your Claude Code settings, or point the entry
 back at your previous guard, and restart Claude Code.
+For Codex, do the same in `hooks.json`, remove the rules file that `gard rules codex` printed, and restart Codex.
 Removing gard's files is optional: without the hook entry, nothing runs them.
 
 ## Governance

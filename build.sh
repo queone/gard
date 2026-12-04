@@ -1624,16 +1624,16 @@ _prep_run_inner() {
   local ielines
   ielines=$(_prep_find_ie_lines "$root" "$acnums")
 
-  # Phase 6: capture the pre-write tree. The dry run captures it too, so a dry
-  # run cannot pass where prep fails at capture.
-  local before_tree after_tree expected_paths actual_paths
-  before_tree=$(_capture_worktree_tree "$_prep_owned_dir/before.index" prep) || return 1
-
   if [ "$dry" -eq 1 ]; then
     _prep_print_dry_run "$vtargets" "$ctargets" "$vstripped" "$message" "$acfiles" "$ielines"
     _prep_emit_release_command "$version" "$message"
     return 0
   fi
+
+  # Phase 6: capture the pre-write tree. The dry run skips it, so a dry run
+  # writes no Git objects; prep still fails here before it edits any file.
+  local before_tree after_tree expected_paths actual_paths
+  before_tree=$(_capture_worktree_tree "$_prep_owned_dir/before.index" prep) || return 1
 
   # Phase 6b: record the exact planned path set.
   expected_paths=$(_prep_expected_paths "$root" "$vtargets" "$ctargets" "$acfiles" "$ielines")
@@ -2770,11 +2770,11 @@ main() {
   build_main "$@"
 }
 
-# _markdown_change_set lists every changed and untracked path, or every listed
-# path when HEAD does not exist yet.
+# _markdown_change_set lists every path that differs from HEAD, plus every
+# untracked path, or every listed path when HEAD does not exist yet.
 _markdown_change_set() {
-  if git rev-parse --verify -q HEAD >/dev/null 2>&1; then
-    git -c core.quotePath=false diff --name-only HEAD -- || return 1
+  if git rev-parse -q --verify HEAD >/dev/null 2>&1; then
+    git -c core.quotePath=false diff --name-only --no-renames HEAD -- || return 1
     git -c core.quotePath=false ls-files -o --exclude-standard || return 1
   else
     git -c core.quotePath=false ls-files -co --exclude-standard || return 1
@@ -2813,6 +2813,8 @@ markdown_run() {
 }
 
 build_main() {
+  # Skip optional index refreshes, so an ordinary build writes nothing to Git metadata.
+  export GIT_OPTIONAL_LOCKS=0
   # Help only when it is the sole argument (mirrors buildtool.ParseArgs); a help
   # flag mixed with other args is an error.
   if [ "$#" -eq 1 ]; then
@@ -2830,7 +2832,7 @@ build_main() {
       return 2
       ;;
     -*)
-      printf 'unsupported option %s; use target names plus optional -v, --verbose\n' "$(_go_quote "$arg")" >&2
+      printf 'unsupported option %s; use target names plus optional -v, --verbose or -m, --markdown\n' "$(_go_quote "$arg")" >&2
       return 2
       ;;
     *) targets+=("$arg") ;;

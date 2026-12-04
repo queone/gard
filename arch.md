@@ -18,8 +18,10 @@ call to the harness's own rules. It appends one line per decision to a local log
 
 ## Major Components
 
-- `cmd/gard`: the command line: `hook claude`, `check`, `policy`, `help`, and `version`, with one help renderer
+- `cmd/gard`: the command line: `hook claude`, `hook codex`, `rules codex`, `check`, `policy`, `help`, and
+  `version`, with one help renderer
 - `internal/claude`: the Claude Code `PreToolUse` adapter: input, freeze, output, and the reason layout
+- `internal/codex`: the Codex `PreToolUse` and `PermissionRequest` adapter, and the `apply_patch` control gate
 - `internal/gate`: the engine: gates, wrappers, confirmed reads, standing forms, and exemptions
 - `internal/shell`: the pinned Bash parser, `mvdan.cc/sh/v3`, and the word helpers
 - `internal/policy`: the built-in default policy and the user and repository layers
@@ -42,10 +44,19 @@ call to the harness's own rules. It appends one line per decision to a local log
 2. gard checks the freeze path first; any entry there denies the call, whatever the policy says.
 3. It reads the call, then merges the default, user, and repository policies; a policy it cannot use asks.
 4. For a shell call, it parses the command line. Unless an added gate applies, an exempt form or a standing form is
-   allowed, and a confirmed read-only line gets no decision. Every other line is walked: each simple command, past plain wrappers, is checked
-   against the git, GitHub, release, cloud, and added gates, and each word against the control paths.
+   allowed, and a confirmed read-only line gets no decision. Every other line is walked: each simple command, past
+   plain wrappers, is checked against the git, GitHub, release, cloud, and added gates, and each word against the
+   control paths. A command that only reads a control path passes per chain part, while every earlier part leaves
+   the shell unchanged.
 5. Each finding becomes one reason line, and the prompt shows them under the `gard:` tag.
 6. gard checks the freeze again before an allow, writes its log line, and prints the answer.
+
+Codex cannot show a prompt from a hook, so its gate has two halves. `gard rules codex` prints one native
+`prefix_rule` per gate a prefix can express, and Codex prompts for a command that starts with one as spelled.
+`gard hook codex` gives no decision for such a command, and denies every other gated spelling, shell write to a
+control path, and `apply_patch` edit of a control path. Each finding records whether a rule covers its command, and
+the rules and that check come from one list, so they cannot drift apart. At `PermissionRequest`, gard approves only
+exempt forms, standing forms, confirmed reads, and non-release `build.sh` calls.
 
 ## AC Lifecycle Control Flow
 
