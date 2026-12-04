@@ -17,8 +17,8 @@ var Dirs = []string{"/usr/bin", "/bin", "/usr/local/bin", "/opt/homebrew/bin"}
 
 // Rule is one Codex prefix rule that prompts: each position of Pattern lists the words it accepts.
 type Rule struct {
-	Pattern       [][]string
-	Justification string
+	Pattern       [][]string `json:"pattern"`
+	Justification string     `json:"justification"`
 }
 
 // names answers a command name bare and in each of Dirs.

@@ -47,7 +47,10 @@ call to the harness's own rules. It appends one line per decision to a local log
    allowed, and a confirmed read-only line gets no decision. Every other line is walked: each simple command, past
    plain wrappers, is checked against the git, GitHub, release, cloud, and added gates, and each word against the
    control paths. A command that only reads a control path passes per chain part, while every earlier part leaves
-   the shell unchanged.
+   the shell unchanged. Before the walk, a folder pass gives each word the folders it can be read in, from the
+   working folder through `cd`, `pushd`, and `popd`; a relative word also counts joined to each of them. The pass
+   keeps the folder before a `cd` possible except on the right side of its `&&`, walks loop bodies until no new
+   folder appears, and drops to the word as written past 8 folders or after a `cd` it cannot read.
 5. Each finding becomes one reason line, and the prompt shows them under the `gard:` tag.
 6. gard checks the freeze again before an allow, writes its log line, and prints the answer.
 
@@ -57,6 +60,11 @@ Codex cannot show a prompt from a hook, so its gate has two halves. `gard rules 
 control path, and `apply_patch` edit of a control path. Each finding records whether a rule covers its command, and
 the rules and that check come from one list, so they cannot drift apart. At `PermissionRequest`, gard approves only
 exempt forms, standing forms, confirmed reads, and non-release `build.sh` calls.
+
+Codex loads its rules when a session starts, so the native check uses the rules each session loaded. At a
+`SessionStart` from `startup`, gard compares the installed rules file with the current policy's rules and writes a
+record under `codex-sessions` in its log folder: the rules when they match, or a stale mark. Other sources keep the
+record. A missing, stale, or expired record leaves no rule native, so every gated command fails closed.
 
 ## AC Lifecycle Control Flow
 

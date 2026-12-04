@@ -384,6 +384,15 @@ func RepoRoot(dir string) string {
 	}
 }
 
+// SessionDir answers the folder of the Codex session records: $XDG_STATE_HOME/gard/codex-sessions, or
+// ~/.local/state/gard/codex-sessions.
+func SessionDir(getenv func(string) string, home string) string {
+	if dir := getenv("XDG_STATE_HOME"); dir != "" {
+		return filepath.Join(dir, "gard", "codex-sessions")
+	}
+	return filepath.Join(home, ".local", "state", "gard", "codex-sessions")
+}
+
 // RepoPath answers the repository policy path for a repository root.
 func RepoPath(root string) string {
 	return filepath.Join(root, ".gard", "policy.json")
@@ -398,6 +407,7 @@ func Load(getenv func(string) string, home, cwd string) (*Policy, error) {
 	}
 	userPath := UserPath(getenv, home)
 	p.protect(filepath.Dir(userPath))
+	p.protect(SessionDir(getenv, home))
 	if data, ok, err := read(userPath); err != nil {
 		return nil, &Error{File: userPath, Err: err}
 	} else if ok {

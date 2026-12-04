@@ -180,8 +180,26 @@ func TestHookCodexDeniesAnEvasiveSpelling(t *testing.T) {
 	if code != 0 || !strings.Contains(out, `"permissionDecision":"deny"`) {
 		t.Errorf("got %d %q", code, out)
 	}
-	input = `{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"git push"}}`
-	if code, out, _ := invoke(t, input, env, "hook", "codex"); code != 0 || out != "" {
+	plain := `{"hook_event_name":"PreToolUse","session_id":"s1","tool_name":"Bash","tool_input":{"command":"git push"}}`
+	if code, out, _ := invoke(t, plain, env, "hook", "codex"); code != 0 || !strings.Contains(out, "new Codex session") {
+		t.Errorf("a plain git push before the session started: want a deny naming a new session, got %d %q", code, out)
+	}
+	env["CODEX_HOME"] = filepath.Join(t.TempDir(), "codex")
+	start := `{"hook_event_name":"SessionStart","session_id":"s1","source":"startup"}`
+	if code, out, _ := invoke(t, start, env, "hook", "codex"); code != 0 || !strings.Contains(out, "systemMessage") {
+		t.Errorf("a startup without a rules file: want a system message, got %d %q", code, out)
+	}
+	_, rules, _ := invoke(t, "", env, "rules", "codex")
+	if err := os.MkdirAll(filepath.Join(env["CODEX_HOME"], "rules"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(env["CODEX_HOME"], "rules/gard.rules"), []byte(rules), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if code, out, _ := invoke(t, start, env, "hook", "codex"); code != 0 || out != "" {
+		t.Errorf("a startup with matching rules: want no answer, got %d %q", code, out)
+	}
+	if code, out, _ := invoke(t, plain, env, "hook", "codex"); code != 0 || out != "" {
 		t.Errorf("a plain git push: want no answer, got %d %q", code, out)
 	}
 }
@@ -202,7 +220,7 @@ func TestExampleCodexHooksRegisterGard(t *testing.T) {
 	if err := json.Unmarshal(data, &file); err != nil {
 		t.Fatal(err)
 	}
-	for event, matcher := range map[string]string{"PreToolUse": ".*", "PermissionRequest": "Bash"} {
+	for event, matcher := range map[string]string{"SessionStart": "", "PreToolUse": ".*", "PermissionRequest": "Bash"} {
 		entries := file.Hooks[event]
 		if len(entries) != 1 || entries[0].Matcher != matcher || len(entries[0].Hooks) != 1 ||
 			!strings.HasSuffix(entries[0].Hooks[0].Command, "gard\" hook codex") {

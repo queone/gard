@@ -1086,10 +1086,15 @@
   "part": "a control path"
  },
  {
-  "name": "ask: cd ~/.config/claude",
+  "name": "none, since a cd only changes the folder and gard checks the writes after it: cd ~/.config/claude",
   "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cd ~/.config/claude\"}}",
+  "decision": "none"
+ },
+ {
+  "name": "ask: cd ~/.config/claude && cp x settings.json",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cd ~/.config/claude && cp x settings.json\"}}",
   "decision": "ask",
-  "part": "a control path"
+  "part": "a control path, ~/.config/claude/settings.json"
  },
  {
   "name": "ask: cat \"$HOME/.claude/settings.json\"",

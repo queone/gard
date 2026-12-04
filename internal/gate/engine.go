@@ -41,6 +41,9 @@ type Request struct {
 	Cwd        string
 	// Codex holds the values of the Codex-only fields a Codex request carries; it is nil for any other agent.
 	Codex map[string]string
+	// Rules, when not nil, replaces the policy's Codex rules for the native check: the rules a Codex session
+	// loaded. An empty, non-nil list means no rule prompts.
+	Rules []Rule
 }
 
 // Result is the decision for one call, with its reason, the gates that applied, and the programs it names.
@@ -60,9 +63,10 @@ type finding struct {
 }
 
 type engine struct {
-	p     *policy.Policy
-	found []finding
-	rules []Rule
+	p      *policy.Policy
+	found  []finding
+	rules  []Rule
+	places map[*syntax.Word][]string
 }
 
 func (e *engine) add(gate, text string) {
@@ -78,6 +82,10 @@ func Decide(p *policy.Policy, req Request) Result {
 			Reason: fmt.Sprintf("the parser rejects this command, so gard cannot read it (%s).", firstLine(err.Error()))}
 	}
 	e := &engine{p: p, rules: Rules(p)}
+	if req.Rules != nil {
+		e.rules = req.Rules
+	}
+	e.places = e.folders(file, req.Cwd)
 	programs := Programs(p, file)
 	fields := true
 	for _, field := range req.Fields {

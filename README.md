@@ -31,6 +31,9 @@ The built-in default policy holds these gates:
   Each part of a `;`, `&&`, or `||` chain counts on its own while no earlier part can change what a command
   does, so `cat AGENTS.md && git status` reads, but `alias cat=sd; cat AGENTS.md` asks.
   The gard policy paths include the folder of the user policy gard loads, wherever `XDG_CONFIG_HOME` points.
+  A relative word also counts in each folder the command can run in: the working folder, as changed by `cd`,
+  `pushd`, and `popd`, so `cd ~/.config && cp x gard/` asks. A `cd` may fail, so the folder before it stays
+  possible, except on the right side of its `&&`. A `cd` alone no longer asks; the writes after it do.
 - **Unreadable commands**: a command word that is not plain text, a syntax form gard does not know, or a command
   the parser rejects.
   So does a wrapper word or a `git` action that is not plain text, such as `timeout "$T" git push`, and
@@ -42,8 +45,9 @@ It treats a few read-only forms as confirmed, such as `git tag -l`, `git config 
 `gh run view`.
 
 A script or an interpreter can still run a gated action that gard never sees.
-A control path named relative to a folder that the command line changes to, as in `cd ~/.config && cp x gard/`,
-is not caught either.
+A relative path is checked as written only after a `cd` that gard cannot read, such as `cd "$DIR"` or `cd -`.
+gard does not follow `CDPATH` or symlinks, and checks a function body where it is declared, not where a later `cd`
+calls it.
 gard narrows what an agent does by accident; it is not a sandbox.
 
 ## Install
@@ -122,12 +126,21 @@ an ARN, a GitHub owner other than the module's, and each word of an optional pri
 A Codex hook cannot show a prompt, so gard guards Codex in two parts:
 
 - Codex's native rules prompt for each hard-gated command in its plain spelling, such as `git push`.
-  `gard rules codex` prints those rules from the default and user policies; save its output as a file in Codex's
-  `rules` folder, and print it again after each change of the user policy.
+  `gard rules codex` prints those rules from the default and user policies; save its output as
+  `$CODEX_HOME/rules/gard.rules` (`~/.codex/rules/gard.rules` without `CODEX_HOME`), and print it again after each
+  change of the user policy.
 - gard's hook denies every hard-gated command spelled so that no rule matches it, such as `env git push` or
   `git -C x push`, every shell write to a control path, and every `apply_patch` edit that touches a control path.
   The reason says how to spell the command so Codex's own prompt applies.
   Codex makes no control-file edit; you make those edits yourself.
+
+Codex loads its rules when a session starts, so gard records the rules each session loaded.
+At a `SessionStart` from `startup`, gard compares the rules file with the current policy's rules, ignoring comment
+lines, and keeps a record in `codex-sessions` under its log folder; a mismatch shows a message that names the fix.
+A resumed, cleared, or compacted session keeps the record it has.
+In a session whose record is missing, stale, or older than 30 days, gard denies every hard-gated command, and the
+reason says to regenerate the rules and start a new Codex session rather than resume one.
+Register the `SessionStart` hook too: without it, no session has a record.
 
 When Codex asks to run a command outside its sandbox, gard approves an exempt form, a standing form, a confirmed
 read, and a `build.sh` call that is not a release, and leaves every other request to Codex.
@@ -136,7 +149,8 @@ them.
 A repository policy gate has no native rule, so Codex denies its command.
 
 Merge [`examples/codex-hooks.json`](examples/codex-hooks.json) into Codex's `hooks.json`, set the hook command to the
-path of your `gard` binary, and restart Codex.
+path of your `gard` binary, and restart Codex. The entries cover `SessionStart`, `PreToolUse`, and
+`PermissionRequest`.
 
 ## Rollback
 

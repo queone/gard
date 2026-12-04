@@ -21,7 +21,10 @@ func (e *engine) walk(node syntax.Node, exempt, covered bool) {
 	case *syntax.Word:
 		if !covered {
 			text := shell.Loose(n)
-			if e.controlPath(text) {
+			if !e.controlPath(text) {
+				text = e.joinedControl(n, text)
+			}
+			if text != "" {
 				e.add("control", fmt.Sprintf("a control path, %s, is named outside a command that only reads it", shell.Brief(text)))
 			}
 		}
@@ -41,9 +44,10 @@ func (e *engine) walk(node syntax.Node, exempt, covered bool) {
 }
 
 // statement checks one statement: its redirections and its command. The words of a command that only reads are
-// covered, and so is each file a redirection only reads; the target of a writing redirection never is.
+// covered, and so are the folder a cd, pushd, or popd changes to and each file a redirection only reads; the target
+// of a writing redirection never is.
 func (e *engine) statement(stmt *syntax.Stmt, exempt bool) {
-	covered := exempt && stmt.Cmd != nil && e.reads(stmt.Cmd)
+	covered := exempt && stmt.Cmd != nil && (e.reads(stmt.Cmd) || navigates(stmt.Cmd))
 	for _, redir := range stmt.Redirs {
 		op := redir.Op.String()
 		e.walk(redir, exempt, op == "<" || (covered && readOps[op]))

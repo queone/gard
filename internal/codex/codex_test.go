@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/queone/gard/internal/claude"
 	"github.com/queone/gard/internal/gate"
@@ -20,7 +21,11 @@ type world struct {
 	home   string
 	config string
 	state  string
+	codex  string
 }
+
+// testSession is the session that newWorld starts, and that run gives each tool call that names none.
+const testSession = "test-session"
 
 func newWorld(t *testing.T, userPolicy []byte) *world {
 	t.Helper()
@@ -28,7 +33,8 @@ func newWorld(t *testing.T, userPolicy []byte) *world {
 	if err != nil {
 		t.Fatal(err)
 	}
-	w := &world{t: t, home: filepath.Join(root, "home"), config: filepath.Join(root, "config"), state: filepath.Join(root, "state")}
+	w := &world{t: t, home: filepath.Join(root, "home"), config: filepath.Join(root, "config"), state: filepath.Join(root, "state"),
+		codex: filepath.Join(root, "codex")}
 	for _, dir := range []string{filepath.Join(w.home, ".local/state/agents"), filepath.Join(w.config, "gard"), w.state} {
 		if err := os.MkdirAll(dir, 0o700); err != nil {
 			t.Fatal(err)
@@ -37,7 +43,37 @@ func newWorld(t *testing.T, userPolicy []byte) *world {
 	if userPolicy != nil {
 		w.write(filepath.Join(w.config, "gard/policy.json"), userPolicy)
 	}
+	w.installRules()
+	w.start("startup", testSession)
 	return w
+}
+
+// installRules writes the rules file for the current policy, when the policy loads.
+func (w *world) installRules() {
+	w.t.Helper()
+	if p, err := policy.Load(w.env(false).Getenv, w.home, ""); err == nil {
+		w.write(filepath.Join(w.codex, "rules/gard.rules"), []byte(gate.RenderRules(gate.Rules(p), "0.0.0-test")))
+	}
+}
+
+// start sends a SessionStart and answers its system message.
+func (w *world) start(source, id string) string {
+	w.t.Helper()
+	data, err := json.Marshal(map[string]any{"hook_event_name": SessionStart, "session_id": id, "source": source, "cwd": "/tmp"})
+	if err != nil {
+		w.t.Fatal(err)
+	}
+	out := Handle(data, w.env(false))
+	if len(out) == 0 {
+		return ""
+	}
+	var answer struct {
+		Message string `json:"systemMessage"`
+	}
+	if err := json.Unmarshal(out, &answer); err != nil || answer.Message == "" {
+		w.t.Fatalf("SessionStart output is not a system message: %q", out)
+	}
+	return answer.Message
 }
 
 func (w *world) write(path string, data []byte) {
@@ -51,7 +87,7 @@ func (w *world) write(path string, data []byte) {
 }
 
 func (w *world) env(log bool) claude.Env {
-	vars := map[string]string{"XDG_CONFIG_HOME": w.config, "XDG_STATE_HOME": w.state, "HOME": w.home}
+	vars := map[string]string{"XDG_CONFIG_HOME": w.config, "XDG_STATE_HOME": w.state, "HOME": w.home, "CODEX_HOME": w.codex}
 	return claude.Env{Getenv: func(key string) string { return vars[key] }, Home: w.home, Log: log}
 }
 
@@ -65,6 +101,14 @@ func (w *world) run(input any) (string, string) {
 			w.t.Fatal(err)
 		}
 		text = string(data)
+	}
+	var fields map[string]any
+	if json.Unmarshal([]byte(text), &fields) == nil && fields != nil {
+		if _, named := fields["session_id"]; !named && fields["hook_event_name"] != SessionStart {
+			fields["session_id"] = testSession
+			data, _ := json.Marshal(fields)
+			text = string(data)
+		}
 	}
 	out := Handle([]byte(text), w.env(false))
 	if len(out) == 0 {
@@ -407,5 +451,167 @@ func TestAnEmptyCodexObjectMakesThePolicyUnusable(t *testing.T) {
 		"forms": [{"args": [], "background": "forbidden", "codex": {}}]}]}`))
 	if decision, reason := w.run(call(PreToolUse, "Bash", "ls", "/tmp")); decision != "deny" || !strings.Contains(reason, "codex object") {
 		t.Errorf("want a deny naming the codex object, got %s %q", decision, reason)
+	}
+}
+
+func TestSessionRecordsDecideWhichRulesAreNative(t *testing.T) {
+	w := newWorld(t, nil)
+	push := func(id string) (string, string) {
+		return w.run(map[string]any{"hook_event_name": PreToolUse, "session_id": id, "tool_name": "Bash", "cwd": "/tmp",
+			"tool_input": map[string]any{"command": "git push"}})
+	}
+	if decision, reason := push(testSession); decision != "none" {
+		t.Errorf("a session with current rules: want none, got %s %q", decision, reason)
+	}
+	rules := filepath.Join(w.codex, "rules/gard.rules")
+	data, err := os.ReadFile(rules)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.write(rules, []byte("# another header\n\n"+string(data)+"\n# trailer\n"))
+	if message := w.start("startup", "comments"); message != "" {
+		t.Errorf("a rules file that differs only in comments: want no message, got %q", message)
+	}
+	if decision, _ := push("comments"); decision != "none" {
+		t.Errorf("a rules file that differs only in comments: want none, got %s", decision)
+	}
+	if err := os.Remove(rules); err != nil {
+		t.Fatal(err)
+	}
+	if message := w.start("startup", "missing"); !strings.Contains(message, "gard rules codex > "+rules) ||
+		!strings.Contains(message, "missing") {
+		t.Errorf("a missing rules file: want a message naming the command and path, got %q", message)
+	}
+	w.write(rules, []byte("prefix_rule(pattern = [\"x\"], decision = \"prompt\")\n"))
+	if message := w.start("startup", "different"); !strings.Contains(message, "differs") {
+		t.Errorf("a different rules file: want a message, got %q", message)
+	}
+	for _, id := range []string{"never-started", "missing", "different", "a/b", "..", "", strings.Repeat("x", 129)} {
+		decision, reason := push(id)
+		if flat := strings.Join(strings.Fields(reason), " "); decision != "deny" || !strings.Contains(flat, "gard rules codex") ||
+			!strings.Contains(flat, "new Codex session") {
+			t.Errorf("session %q: want a deny naming the rules command and a new session, got %s %q", id, decision, reason)
+		}
+		ls := map[string]any{"hook_event_name": PreToolUse, "session_id": id, "tool_name": "Bash", "tool_input": map[string]any{"command": "ls"}}
+		if decision, _ := w.run(ls); decision != "none" {
+			t.Errorf("session %q: want none for ls, got %s", id, decision)
+		}
+	}
+}
+
+func TestAGateAddedAfterStartupIsDeniedUntilANewSession(t *testing.T) {
+	w := newWorld(t, nil)
+	w.write(filepath.Join(w.config, "gard/policy.json"),
+		[]byte(`{"schema": "gard-policy-v1", "gates": [{"words": ["deploy"], "reason": "approve a deployment"}]}`))
+	w.installRules()
+	deploy := call(PreToolUse, "Bash", "deploy prod", "/tmp")
+	for _, source := range []string{"", "compact", "clear", "resume"} {
+		if source != "" {
+			w.start(source, testSession)
+		}
+		if decision, reason := w.run(deploy); decision != "deny" || !strings.Contains(reason, "did not load a rule") {
+			t.Errorf("after %q: want a deny for the new gate, got %s %q", source, decision, reason)
+		}
+		if decision, _ := w.run(call(PreToolUse, "Bash", "git push", "/tmp")); decision != "none" {
+			t.Errorf("after %q: want none for an old gate, got %s", source, decision)
+		}
+	}
+	w.start("startup", "fresh")
+	deploy["session_id"] = "fresh"
+	if decision, reason := w.run(deploy); decision != "none" {
+		t.Errorf("a new session: want none, got %s %q", decision, reason)
+	}
+	for _, source := range []string{"resume", "clear", "compact"} {
+		id := "unseen-" + source
+		w.start(source, id)
+		var rec record
+		data, err := os.ReadFile(filepath.Join(w.state, "gard/codex-sessions", id+".json"))
+		if err != nil || json.Unmarshal(data, &rec) != nil || rec.Current {
+			t.Errorf("%s of an unseen session: want a stale record, got %s %v", source, data, err)
+		}
+	}
+}
+
+func TestOldOrForeignRecordsGiveNoRules(t *testing.T) {
+	w := newWorld(t, nil)
+	dir := filepath.Join(w.state, "gard/codex-sessions")
+	data, err := os.ReadFile(filepath.Join(dir, testSession+".json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rec record
+	if err := json.Unmarshal(data, &rec); err != nil || !rec.Current {
+		t.Fatalf("want a current record, got %s %v", data, err)
+	}
+	rec.Written = time.Now().Add(-31 * 24 * time.Hour)
+	if err := writeRecord(dir, testSession, rec); err != nil {
+		t.Fatal(err)
+	}
+	if decision, _ := w.run(call(PreToolUse, "Bash", "git push", "/tmp")); decision != "deny" {
+		t.Errorf("a record written 31 days ago: want deny, got %s", decision)
+	}
+	w.write(filepath.Join(dir, "other.json"), []byte(`{"schema": "another", "current": true}`))
+	if got := sessionRules(w.env(false), "other"); got == nil || len(got) != 0 {
+		t.Errorf("a record of another schema: want no rules, got %v", got)
+	}
+}
+
+func TestSessionRecordsArePrivateAndPruned(t *testing.T) {
+	w := newWorld(t, nil)
+	dir := filepath.Join(w.state, "gard/codex-sessions")
+	old, kept := filepath.Join(dir, "old.json"), filepath.Join(dir, testSession+".json")
+	w.write(old, []byte("{}"))
+	month := time.Now().Add(-31 * 24 * time.Hour)
+	if err := os.Chtimes(old, month, month); err != nil {
+		t.Fatal(err)
+	}
+	w.start("startup", "next")
+	if _, err := os.Stat(old); !os.IsNotExist(err) {
+		t.Errorf("a record older than 30 days: want it removed, got %v", err)
+	}
+	for path, want := range map[string]os.FileMode{kept: 0o600, filepath.Join(dir, "next.json"): 0o600, dir: 0o700 | os.ModeDir} {
+		if info, err := os.Stat(path); err != nil || info.Mode() != want {
+			t.Errorf("%s: want mode %v, got %v %v", path, want, info, err)
+		}
+	}
+}
+
+func TestSessionStartIgnoresTheFreezeAndLogsItsGate(t *testing.T) {
+	w := newWorld(t, nil)
+	if err := os.WriteFile(filepath.Join(w.home, ".local/state/agents/freeze"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	data, _ := json.Marshal(map[string]any{"hook_event_name": SessionStart, "session_id": "frozen", "source": "startup"})
+	if out := Handle(data, w.env(true)); len(out) != 0 {
+		t.Errorf("a SessionStart under a freeze: want no output, got %q", out)
+	}
+	if _, err := os.Stat(filepath.Join(w.state, "gard/codex-sessions/frozen.json")); err != nil {
+		t.Errorf("a SessionStart under a freeze: want a record, got %v", err)
+	}
+	log, err := os.ReadFile(filepath.Join(w.state, "gard/decisions.jsonl"))
+	if err != nil || !strings.Contains(string(log), `"event":"SessionStart"`) || !strings.Contains(string(log), "rules-current") {
+		t.Errorf("want one SessionStart log line with its gate, got %s %v", log, err)
+	}
+}
+
+func TestSessionRecordsAreControlPaths(t *testing.T) {
+	w := newWorld(t, nil)
+	record := filepath.Join(w.state, "gard/codex-sessions/x.json")
+	for _, input := range []any{
+		call(PreToolUse, "Bash", "cp x ~/.local/state/gard/codex-sessions/x.json", "/tmp"),
+		call(PreToolUse, "Bash", "cp x "+record, "/tmp"),
+		call(PreToolUse, "apply_patch", "*** Begin Patch\n*** Add File: "+record+"\n+{}\n*** End Patch\n", "/tmp"),
+	} {
+		if decision, _ := w.run(input); decision != "deny" {
+			t.Errorf("%v: want deny, got %s", input, decision)
+		}
+	}
+}
+
+func TestARelativeWriteAfterCdIsDenied(t *testing.T) {
+	w := newWorld(t, nil)
+	decision, reason := w.run(call(PreToolUse, "Bash", "cd ~/.config && cp x gard/", "/tmp"))
+	if decision != "deny" || !strings.Contains(strings.Join(strings.Fields(reason), " "), "a control path, ~/.config/gard") {
+		t.Errorf("want a control-path deny, got %s %q", decision, reason)
 	}
 }

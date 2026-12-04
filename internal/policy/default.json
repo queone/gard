@@ -38,9 +38,9 @@
     "file_values": ["file://", "fileb://", "@"]
   },
   "control": {
-    "patterns": ["agents\\.md", "claude/settings(\\.local)?\\.json", "claude/hooks", "\\.local/state/agents", "\\.config/agents", "codex/(safety|rules|hooks\\.json|config\\.toml)", "\\.config/gard", "(^|/)\\.gard(/|$)", "(^|/)gard/policy\\.json"],
+    "patterns": ["agents\\.md", "claude/settings(\\.local)?\\.json", "claude/hooks", "\\.local/state/agents", "\\.config/agents", "codex/(safety|rules|hooks\\.json|config\\.toml)", "\\.config/gard", "(^|/)\\.gard(/|$)", "(^|/)gard/policy\\.json", "(^|/)gard/codex-sessions(/|$)"],
     "folder": "(^|/)(\\.claude|\\.config/claude)/?$",
-    "sensitive": ["agents\\.md", "(^|/)(\\.claude|\\.config/claude)(/|$)", "codex/(safety|rules|hooks\\.json|config\\.toml)", "\\.local/state/agents", "\\.config/agents", "\\.config/gard", "(^|/)\\.gard(/|$)", "(^|/)gard/policy\\.json"]
+    "sensitive": ["agents\\.md", "(^|/)(\\.claude|\\.config/claude)(/|$)", "codex/(safety|rules|hooks\\.json|config\\.toml)", "\\.local/state/agents", "\\.config/agents", "\\.config/gard", "(^|/)\\.gard(/|$)", "(^|/)gard/policy\\.json", "(^|/)gard/codex-sessions(/|$)"]
   },
   "wrappers": {
     "command": [],

@@ -1,7 +1,8 @@
-// Package codex answers Codex's PreToolUse and PermissionRequest hooks. A Codex hook cannot show a prompt, so gard
-// works beside Codex's native rules: a hard-gated command spelled so that a generated rule prompts for it gets no
-// decision, and every other hard-gated spelling, control-path write, and control-file patch is denied. When Codex
-// asks to run a command outside its sandbox, gard approves only exempt forms and bounded reads.
+// Package codex answers Codex's SessionStart, PreToolUse, and PermissionRequest hooks. A Codex hook cannot show a
+// prompt, so gard works beside Codex's native rules: a hard-gated command spelled so that a rule the session loaded
+// prompts for it gets no decision, and every other hard-gated spelling, control-path write, and control-file patch is
+// denied. At session start gard records the rules the session loaded. When Codex asks to run a command outside its
+// sandbox, gard approves only exempt forms and bounded reads.
 package codex
 
 import (
@@ -34,6 +35,8 @@ type payload struct {
 	ToolName  *string                    `json:"tool_name"`
 	ToolInput map[string]json.RawMessage `json:"tool_input"`
 	Cwd       string                     `json:"cwd"`
+	SessionID string                     `json:"session_id"`
+	Source    string                     `json:"source"`
 }
 
 type outcome struct {
@@ -44,6 +47,7 @@ type outcome struct {
 	command    string
 	hasCommand bool
 	mode       string
+	message    string
 }
 
 // Handle answers one Codex hook input with the hook output: a JSON decision, or nothing when gard leaves the call to
@@ -58,6 +62,11 @@ func Handle(input []byte, env claude.Env) []byte {
 	reason := claude.Layout(claude.Tag + o.result.Reason)
 	var answer any
 	switch {
+	case o.event == SessionStart:
+		if o.message == "" {
+			return nil
+		}
+		answer = map[string]string{"systemMessage": o.message}
 	case o.result.Decision == gate.None:
 		return nil
 	case o.event == PermissionRequest:
@@ -87,6 +96,13 @@ func decide(input []byte, env claude.Env) (o outcome) {
 			o.result = denied("engine", fmt.Sprintf("gard failed, so the call is denied (%v).", r))
 		}
 	}()
+	if parseErr == nil && p.Event == SessionStart {
+		o.event = SessionStart
+		var g string
+		g, o.message = sessionStart(env, p.SessionID, p.Source)
+		o.result = gate.Result{Decision: gate.None, Gates: []string{g}}
+		return o
+	}
 	defaults, err := policy.Default()
 	if err != nil {
 		o.result = denied("engine", err.Error())
@@ -139,7 +155,8 @@ func decide(input []byte, env claude.Env) (o outcome) {
 		background = string(raw) == "true"
 	}
 	if p.Event == PreToolUse {
-		o.result = preToolUse(merged, o.command, background, o.cwd)
+		o.result = preToolUse(merged, o.command, background, o.cwd, sessionRules(env, p.SessionID),
+			RulesPath(env.Getenv, env.Home))
 		return o
 	}
 	o.result = permission(merged, p.ToolInput, o.command, background, o.cwd)
@@ -151,10 +168,11 @@ func decide(input []byte, env claude.Env) (o outcome) {
 	return o
 }
 
-// preToolUse leaves a command to Codex when it reaches no gate, or only gates whose native rule prompts for it as
-// spelled; it denies every other gated command, since a Codex hook cannot ask.
-func preToolUse(p *policy.Policy, command string, background bool, cwd string) gate.Result {
-	r := gate.Decide(p, gate.Request{Tool: gate.CodexShell, Command: command, Background: background, Cwd: cwd})
+// preToolUse leaves a command to Codex when it reaches no gate, or only gates whose rule, among the rules the
+// session loaded, prompts for it as spelled; it denies every other gated command, since a Codex hook cannot ask.
+func preToolUse(p *policy.Policy, command string, background bool, cwd string, rules []gate.Rule, rulesPath string) gate.Result {
+	req := gate.Request{Tool: gate.CodexShell, Command: command, Background: background, Cwd: cwd, Rules: rules}
+	r := gate.Decide(p, req)
 	switch {
 	case r.Decision != gate.Ask:
 		return gate.Result{Decision: gate.None, Gates: r.Gates, Programs: r.Programs}
@@ -162,6 +180,12 @@ func preToolUse(p *policy.Policy, command string, background bool, cwd string) g
 		return gate.Result{Decision: gate.None, Gates: append([]string{"native"}, r.Gates...), Programs: r.Programs}
 	}
 	r.Decision = gate.Deny
+	req.Rules = nil
+	if gate.Decide(p, req).Native {
+		r.Reason += fmt.Sprintf("\nThis Codex session did not load a rule that prompts for this command, so gard denies "+
+			"it. Run `gard rules codex > %s`, then start a new Codex session rather than resuming one.", rulesPath)
+		return r
+	}
 	r.Reason += "\nCodex cannot ask here, so gard denies the call. Run a gated command in its plain spelling, such as " +
 		"`git push` or `./build.sh VERSION`, so Codex's own prompt applies; the Director makes control-file edits."
 	return r

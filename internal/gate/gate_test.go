@@ -3,6 +3,7 @@ package gate
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"mvdan.cc/sh/v3/syntax"
@@ -121,5 +122,63 @@ func TestControlReadsCountPerChainPart(t *testing.T) {
 		if r := Decide(p, Request{Tool: "Bash", Command: command, Fields: []string{"command"}}); r.Decision != Ask {
 			t.Errorf("%s: want ask, got %+v", command, r)
 		}
+	}
+}
+
+func TestRelativeWritesCountInTheFolderACommandRunsIn(t *testing.T) {
+	p := defaults(t)
+	decide := func(cwd, command string) Result {
+		return Decide(p, Request{Tool: "Bash", Command: command, Fields: []string{"command"}, Cwd: cwd})
+	}
+	app, gard := "/opt/x/code/app", "/opt/x/.config/gard"
+	for _, c := range []struct{ cwd, command string }{
+		{app, "cd ~/.config && cp x gard/"}, {app, "cd ~/.config/gard && cp x policy.json"},
+		{app, "pushd ~/.config/gard && cp x policy.json"}, {app, "cd ~/.config; cd gard; rm policy.json"},
+		{app, "cd ~/.config/claude && echo x > settings.json"}, {app, "cd ~ && cd .config/gard && cp x y"},
+		{app, "builtin cd ~/.config/gard && cp x policy.json"}, {app, "command cd ~/.config/gard && cp x policy.json"},
+		{app, "if test -n x; then cd ~/.config; fi; cp x gard/"}, {app, "cd /tmp || cd ~/.config/gard; cp x policy.json"},
+		{app, "for n in 1 2; do cp x policy.json; cd ~/.config/gard; done"},
+		{app, "while true; do cp x policy.json; cd ~/.config/gard; done"},
+		{app, "case x in x) cd ~/.config/gard;; esac; cp x policy.json"},
+		{app, "cd ~/.config/gard && cp x \"$(echo y)\" policy.json"}, {app, "cd ~/.config/gard && echo \"$(cp x policy.json)\""},
+		{app, "cd -P ~/.config/gard && cp x policy.json"}, {app, "cd ~/.config/gard && pushd /tmp && popd && cp x policy.json"},
+		{gard, "cp x policy.json"}, {gard, "cd /tmp; cp x policy.json"}, {gard, "cd tmp; cp x ../policy.json"},
+		{gard, "touch x"},
+	} {
+		if r := decide(c.cwd, c.command); r.Decision != Ask || !slices.Contains(r.Gates, "control") {
+			t.Errorf("%s in %s: want a control ask, got %+v", c.command, c.cwd, r)
+		}
+	}
+	for _, c := range []struct{ cwd, command string }{
+		{app, "cd ~/.config/gard"}, {app, "pushd ~/.config/gard"}, {app, "cd ~/.config && cat gard/policy.json"},
+		{app, "cd ~/.config/gard && ls -la"}, {app, "(cd ~/.config/gard); cp x policy.json"},
+		{app, "cd ~/.config/gard | true; cp x policy.json"}, {app, "pushd ~/.config/gard; popd; cp x policy.json"},
+		{app, "cd \"$D\" && cp x policy.json"}, {app, "cd - && cp x policy.json"}, {app, "cd ~other && cp x policy.json"},
+		{app, "cd ~/.config/gard &"},
+		{gard, "ls"}, {gard, "cd /tmp && cp x policy.json"}, {gard, "cd /tmp && cp x y"}, {app, "cp x y"},
+		{app, "timeout 5 cp x y"}, {"", "cd ~/.config/gard; cat policy.json"},
+		{"/opt/x/.config", "python3 <<'gard'\nprint(1)\ngard"}, {"/opt/x/.config", "python3 <<< gard"},
+	} {
+		if r := decide(c.cwd, c.command); r.Decision != None {
+			t.Errorf("%s in %s: want none, got %+v", c.command, c.cwd, r)
+		}
+	}
+}
+
+func TestFolderSetsStayBounded(t *testing.T) {
+	p := defaults(t)
+	command := "for a in 1; do for b in 1; do for c in 1; do cd x; cd y; cd z; done; done; done; cp a policy.json"
+	if r := Decide(p, Request{Tool: "Bash", Command: command, Fields: []string{"command"}, Cwd: "/opt/x/code/app"}); r.Decision != None {
+		t.Errorf("want none for writes outside every control folder, got %+v", r)
+	}
+	if got := merge(place{{dir: "/a"}}, place{{dir: "/a"}, {dir: "/b"}}).dirs(); !slices.Equal(got, []string{"/a", "/b"}) {
+		t.Errorf("merge: got %v", got)
+	}
+	var many place
+	for i := range maxFolders + 1 {
+		many = merge(many, place{{dir: "/" + string(rune('a'+i))}})
+	}
+	if len(many.dirs()) != 0 {
+		t.Errorf("past %d folders, want the folder unknown, got %v", maxFolders, many.dirs())
 	}
 }

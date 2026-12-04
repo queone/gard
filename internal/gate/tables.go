@@ -86,7 +86,7 @@ var (
 // variable a command depends on, and programs that run outside the shell. strict names the builtins that stay quiet
 // only with their safe options.
 var (
-	neutral = set("cd", "pwd", "true", "false", "sort", "uniq", "cut", "tr", "column", "sed", "awk", "tee", "date",
+	neutral = set("cd", "pushd", "popd", "pwd", "true", "false", "sort", "uniq", "cut", "tr", "column", "sed", "awk", "tee", "date",
 		"basename", "dirname")
 	strict = set("[", "test", "printf")
 )

@@ -2,6 +2,40 @@
 
 One section per release, newest first: what the release added, changed, removed, or deferred in the product, its design, and its code, and why. Governance, toolchain, and release mechanics stay in `CHANGELOG.md` and git. Settled design is in `arch.md`. Search it to learn why a release changed the product.
 
+## v0.3.0
+
+Added:
+- At a Codex `SessionStart` from `startup`, gard records the rules the session loaded,
+  so its native check uses them instead of the current policy's rules.
+- gard compares `$CODEX_HOME/rules/gard.rules` with the current rules, ignoring comment lines,
+  and shows a message naming the fix when they differ.
+- In a Codex session without a current record, gard denies every hard-gated command,
+  and the reason says to start a new session.
+- Session records live in `codex-sessions` under gard's log folder, with mode 0600, and expire after 30 days.
+- `examples/codex-hooks.json` registers `SessionStart`.
+- gard tracks the folders a command can run in, from the working folder through `cd`, `pushd`, and `popd`,
+  and checks each relative word in each of them.
+
+Changed:
+- A `cd`, `pushd`, or `popd` into a control folder no longer asks by itself; the writes after it do.
+- `pushd` and `popd` count as commands that change nothing else, so reads after them stay reads.
+- The session-record folder is a control path, so no agent writes a record.
+
+Decisions:
+- Only a `startup` writes a record, since Codex loads rules when its process starts;
+  a resume, clear, or compact keeps the record.
+- A session without a current record fails closed rather than trusting the current rules.
+- gard starts from the request's working folder, so a write relative to the session's own folder counts.
+- After a `cd` gard cannot read, words are checked as written only.
+- After `cd X;`, both folders stay possible; only the right side of `&&` uses the new folder alone.
+- A loop body is walked again until no new folder appears; past 8 folders, the folder is unknown.
+- The Director accepted the replay differences against v0.2.0.
+
+Risks:
+- The standing-tool check does not join relative words to the working folder.
+- A folder name that resembles a control path can cause a false prompt, such as a scratch copy of Codex's layout.
+- gard does not follow `CDPATH`, symlinks, or a function called after a later `cd`.
+
 ## v0.2.0
 
 Added:
