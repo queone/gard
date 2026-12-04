@@ -66,6 +66,17 @@ Codex loads its rules when a session starts, so the native check uses the rules 
 record under `codex-sessions` in its log folder: the rules when they match, or a stale mark. Other sources keep the
 record. A missing, stale, or expired record leaves no rule native, so every gated command fails closed.
 
+Every `SessionStart` also checks project instruction sizes independently of rules freshness and the freeze.
+For an absolute working folder, the adapter walks from the nearest `.git` ancestor (or file-system root) down
+to that folder, selecting a non-empty `AGENTS.override.md` before `AGENTS.md` in each folder.
+It opens selected files to verify readability and measures their byte sizes without loading their contents.
+It reads the top-level `project_doc_max_bytes` before the first config table, using a small integer parser
+and a default of 32768 when the config or key is missing. Unsupported syntax or unreadable files makes the
+check unverified. Individual or combined sizes at 90 percent produce a warning; threshold arithmetic avoids
+integer overflow. The warning names the measured files and sizes, the limit, and the unchecked profiles,
+launch overrides, and Codex loading. The adapter joins it with any rules message in one `systemMessage`
+and adds `size-warning` or `size-unverified` to the existing session log gates.
+
 ## AC Lifecycle Control Flow
 
 The governed change path is `Draft → Audit → Refine → Implement → Ratify → Package`. Draft creates the AC; Audit, Refine, Implement, and Ratify are the four AC phases; Package is post-Ratify release preparation and is not a fifth phase.

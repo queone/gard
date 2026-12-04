@@ -17,7 +17,7 @@ import (
 	"github.com/queone/gard/internal/policy"
 )
 
-const programVersion = "0.3.0"
+const programVersion = "0.4.0"
 
 // maxInput bounds one hook input.
 const maxInput = 4 << 20

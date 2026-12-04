@@ -142,6 +142,22 @@ In a session whose record is missing, stale, or older than 30 days, gard denies 
 reason says to regenerate the rules and start a new Codex session rather than resume one.
 Register the `SessionStart` hook too: without it, no session has a record.
 
+At every `SessionStart`, gard also warns when selected project instruction files reach 90 percent of the size
+limit, individually or together. From the nearest ancestor with a `.git` entry down to the session's working
+folder, each folder contributes its non-empty `AGENTS.override.md`, or otherwise its non-empty `AGENTS.md`.
+Without a `.git` entry, the search starts at the file-system root. An empty or relative working folder skips
+the size check. A freeze does not suppress this check.
+The limit comes from top-level `project_doc_max_bytes` before the first table in `$CODEX_HOME/config.toml`
+(`~/.codex/config.toml` by default); a missing file or key means 32768 bytes.
+The simple parser accepts positive decimal integers with `_` separators and hexadecimal, octal, or binary
+prefixes; it adds no TOML dependency. Unsupported values and unreadable config or instruction files produce
+an unverified message with the reason. Comments and multiline string contents do not count as settings.
+Warnings name the selected files, their byte sizes, the combined size when applicable, and the limit.
+Profiles, launch overrides, Codex's own loading, user-level instructions, fallback file names, and configured
+repository-root markers are outside this check. Size and rules messages share one `systemMessage`.
+The session log adds `size-warning` or `size-unverified` when applicable.
+The previous guard's `SessionStart` entry is no longer needed once this version of gard is installed and registered.
+
 When Codex asks to run a command outside its sandbox, gard approves an exempt form, a standing form, a confirmed
 read, and a `build.sh` call that is not a release, and leaves every other request to Codex.
 An exempt form accepts Codex's `sandbox_permissions` and `justification` fields only when its `codex` object names

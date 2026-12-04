@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -59,7 +60,7 @@ func (w *world) installRules() {
 // start sends a SessionStart and answers its system message.
 func (w *world) start(source, id string) string {
 	w.t.Helper()
-	data, err := json.Marshal(map[string]any{"hook_event_name": SessionStart, "session_id": id, "source": source, "cwd": "/tmp"})
+	data, err := json.Marshal(map[string]any{"hook_event_name": SessionStart, "session_id": id, "source": source})
 	if err != nil {
 		w.t.Fatal(err)
 	}
@@ -605,6 +606,248 @@ func TestSessionRecordsAreControlPaths(t *testing.T) {
 		if decision, _ := w.run(input); decision != "deny" {
 			t.Errorf("%v: want deny, got %s", input, decision)
 		}
+	}
+}
+
+// sizeStart answers the single system message produced by a size-check session event.
+func (w *world) sizeStart(cwd, source string) string {
+	w.t.Helper()
+	data, err := json.Marshal(map[string]any{"hook_event_name": SessionStart, "session_id": testSession, "source": source, "cwd": cwd})
+	if err != nil {
+		w.t.Fatal(err)
+	}
+	out := Handle(data, w.env(true))
+	if len(out) == 0 {
+		return ""
+	}
+	var answer map[string]string
+	if err := json.Unmarshal(out, &answer); err != nil || len(answer) != 1 || answer["systemMessage"] == "" {
+		w.t.Fatalf("want one systemMessage, got %s (%v)", out, err)
+	}
+	return answer["systemMessage"]
+}
+
+func TestInstructionSizeThresholdAndCombinedSize(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		root, child int
+		warn        bool
+	}{
+		{"single at threshold", 900, 0, true},
+		{"single below threshold", 899, 0, false},
+		{"combined at threshold", 500, 400, true},
+		{"combined below threshold", 500, 399, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := newWorld(t, nil)
+			repo := filepath.Join(w.home, "repo")
+			w.write(filepath.Join(repo, ".git"), []byte("gitdir: elsewhere"))
+			w.write(filepath.Join(w.codex, "config.toml"), []byte("project_doc_max_bytes = 1000\n"))
+			w.write(filepath.Join(repo, "AGENTS.md"), []byte(strings.Repeat("a", tc.root)))
+			cwd := repo
+			if tc.child != 0 {
+				cwd = filepath.Join(repo, "sub")
+				w.write(filepath.Join(cwd, "AGENTS.md"), []byte(strings.Repeat("b", tc.child)))
+			}
+			message := w.sizeStart(cwd, "startup")
+			if (message != "") != tc.warn {
+				t.Fatalf("want warning %v, got %q", tc.warn, message)
+			}
+			if tc.warn {
+				for _, want := range []string{filepath.Join(repo, "AGENTS.md"), "900", "1000", sizeCoverage} {
+					if !strings.Contains(message, want) {
+						t.Errorf("warning lacks %q: %s", want, message)
+					}
+				}
+				if tc.child != 0 && (!strings.Contains(message, "Combined size: 900 bytes") ||
+					!strings.Contains(message, filepath.Join(cwd, "AGENTS.md")) ||
+					!strings.Contains(message, "500 bytes") || !strings.Contains(message, "400 bytes")) {
+					t.Errorf("warning lacks contributing sizes: %s", message)
+				}
+			}
+		})
+	}
+}
+
+func TestInstructionSelectionAndRepositoryBoundary(t *testing.T) {
+	w := newWorld(t, nil)
+	repo := filepath.Join(w.home, "repo")
+	cwd := filepath.Join(repo, "sub", "leaf")
+	w.write(filepath.Join(repo, ".git", "config"), nil)
+	w.write(filepath.Join(w.home, "AGENTS.md"), []byte(strings.Repeat("x", 10000)))
+	w.write(filepath.Join(w.codex, "config.toml"), []byte("project_doc_max_bytes = 1000\n"))
+	w.write(filepath.Join(repo, "AGENTS.md"), []byte(strings.Repeat("a", 10000)))
+	w.write(filepath.Join(repo, "AGENTS.override.md"), []byte(strings.Repeat("b", 300)))
+	w.write(filepath.Join(repo, "sub", "AGENTS.override.md"), nil)
+	w.write(filepath.Join(repo, "sub", "AGENTS.md"), []byte(strings.Repeat("c", 300)))
+	w.write(filepath.Join(cwd, "AGENTS.md"), []byte(strings.Repeat("d", 300)))
+	message := w.sizeStart(cwd, "startup")
+	for _, want := range []string{filepath.Join(repo, "AGENTS.override.md"), filepath.Join(repo, "sub", "AGENTS.md"),
+		filepath.Join(cwd, "AGENTS.md"), "Combined size: 900 bytes"} {
+		if !strings.Contains(message, want) {
+			t.Errorf("missing %q: %s", want, message)
+		}
+	}
+	for _, excluded := range []string{filepath.Join(w.home, "AGENTS.md"), filepath.Join(repo, "AGENTS.md"),
+		filepath.Join(repo, "sub", "AGENTS.override.md")} {
+		if strings.Contains(message, excluded) {
+			t.Errorf("unselected file %s appears: %s", excluded, message)
+		}
+	}
+}
+
+func TestInstructionLimitSyntaxAndDefaults(t *testing.T) {
+	for _, tc := range []struct {
+		config string
+		want   int64
+	}{
+		{"", 32768},
+		{"# project_doc_max_bytes = 1\n[profiles.small]\nproject_doc_max_bytes = 1", 32768},
+		{"project_doc_max_bytes = 1000\n[profiles.small]\nproject_doc_max_bytes = 1", 1000},
+		{"project_doc_max_bytes = 1_000 # comment", 1000},
+		{"project_doc_max_bytes = 0x3e8", 1000},
+		{"project_doc_max_bytes = 0o1750", 1000},
+		{"project_doc_max_bytes = 0b11_1110_1000", 1000},
+		{"project_doc_max_bytes = +1000", 1000},
+		{"project_doc_max_bytes = 01000", 0},
+		{"project_doc_max_bytes = 1__000", 0},
+		{"project_doc_max_bytes = 1000_", 0},
+		{"project_doc_max_bytes = 0", 0},
+		{"project_doc_max_bytes = -5", 0},
+		{`project_doc_max_bytes = "x"`, 0},
+		{"project_doc_max_bytes = 1.5", 0},
+		{"project_doc_max_bytes = 9223372036854775808", 0},
+		{"project_doc_max_bytes = 10\nproject_doc_max_bytes = 20", 0},
+		{"note = '''\nproject_doc_max_bytes = 1\n'''", 32768},
+		{"note = \"\"\"\n[table]\nproject_doc_max_bytes = 1\n\"\"\"\nproject_doc_max_bytes = 1000", 1000},
+		{"note = \"# not a comment\" # '''\nproject_doc_max_bytes = 1000", 1000},
+		{`"project_doc_max_bytes" = 1000`, 1000},
+		{"project_doc_max_bytes = '''1000'''", 0},
+		{"project_doc_max_bytes = 9223372036854775807", 9223372036854775807},
+	} {
+		t.Run(tc.config, func(t *testing.T) {
+			w := newWorld(t, nil)
+			w.write(filepath.Join(w.codex, "config.toml"), []byte(tc.config))
+			got, err := instructionLimit(w.env(false))
+			if got != tc.want || (err != nil) != (tc.want == 0) {
+				t.Errorf("want %d, got %d (%v)", tc.want, got, err)
+			}
+		})
+	}
+	w := newWorld(t, nil)
+	if got, err := instructionLimit(w.env(false)); got != 32768 || err != nil {
+		t.Errorf("missing config: got %d (%v)", got, err)
+	}
+	env := w.env(false)
+	getenv := env.Getenv
+	env.Getenv = func(key string) string {
+		if key == "CODEX_HOME" {
+			return ""
+		}
+		return getenv(key)
+	}
+	w.write(filepath.Join(w.home, ".codex/config.toml"), []byte("project_doc_max_bytes = 1000"))
+	if got, err := instructionLimit(env); got != 1000 || err != nil {
+		t.Errorf("default config home: got %d (%v)", got, err)
+	}
+}
+
+func TestInstructionSizeUnverifiedAndSkipped(t *testing.T) {
+	for _, value := range []string{"0", "-5", `"x"`, "1.5"} {
+		t.Run(value, func(t *testing.T) {
+			w := newWorld(t, nil)
+			w.write(filepath.Join(w.codex, "config.toml"), []byte("project_doc_max_bytes = "+value))
+			message := w.sizeStart(w.home, "resume")
+			if !strings.Contains(message, "unverified") || !strings.Contains(message, strconv.Quote(value)) {
+				t.Errorf("want unverified message naming %s, got %q", value, message)
+			}
+			for _, cwd := range []string{"", "relative/path"} {
+				if message := w.sizeStart(cwd, "resume"); message != "" {
+					t.Errorf("cwd %q: want no size message, got %q", cwd, message)
+				}
+			}
+		})
+	}
+	for _, name := range []string{"config.toml", "AGENTS.override.md", "AGENTS.md"} {
+		t.Run(name, func(t *testing.T) {
+			w := newWorld(t, nil)
+			path := filepath.Join(w.home, name)
+			if name == "config.toml" {
+				path = filepath.Join(w.codex, name)
+			}
+			// A directory causes a deterministic read failure even when tests run as root.
+			if err := os.MkdirAll(path, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			message := w.sizeStart(w.home, "resume")
+			if !strings.Contains(message, "unverified") || !strings.Contains(message, path) {
+				t.Errorf("want unverified message naming %s, got %q", path, message)
+			}
+			log, err := os.ReadFile(filepath.Join(w.state, "gard/decisions.jsonl"))
+			if err != nil || !strings.Contains(string(log), "size-unverified") {
+				t.Errorf("want size-unverified log gate, got %s (%v)", log, err)
+			}
+		})
+	}
+}
+
+func TestInstructionWarningsAcrossSourcesAndFreeze(t *testing.T) {
+	w := newWorld(t, nil)
+	repo := filepath.Join(w.home, "repo")
+	w.write(filepath.Join(repo, ".git"), nil)
+	w.write(filepath.Join(repo, "AGENTS.md"), []byte(strings.Repeat("a", 900)))
+	w.write(filepath.Join(w.codex, "config.toml"), []byte("project_doc_max_bytes = 1000"))
+	w.write(filepath.Join(w.home, ".local/state/agents/freeze"), nil)
+	w.write(filepath.Join(w.codex, "rules/gard.rules"), []byte("mismatch"))
+	for _, source := range []string{"startup", "resume", "clear", "compact", "other"} {
+		message := w.sizeStart(repo, source)
+		if !strings.Contains(message, "90 percent") {
+			t.Errorf("%s: missing size warning: %q", source, message)
+		}
+		if source == "startup" && !strings.Contains(message, "rules file differs") {
+			t.Errorf("startup: missing rules message: %q", message)
+		}
+	}
+	data, err := os.ReadFile(filepath.Join(w.state, "gard/decisions.jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
+	if len(lines) != 5 {
+		t.Fatalf("want one log per event, got %d", len(lines))
+	}
+	for _, line := range lines {
+		if !strings.Contains(line, "size-warning") || !strings.Contains(line, "rules-stale") ||
+			!strings.Contains(line, repo) || !strings.Contains(line, `"event":"SessionStart"`) {
+			t.Errorf("missing session log fields: %s", line)
+		}
+	}
+}
+
+func TestInstructionSizeWithoutRepositoryAndFractionalThreshold(t *testing.T) {
+	w := newWorld(t, nil)
+	// With no .git entry, an instruction file above cwd still contributes to the total.
+	ancestor := filepath.Join(filepath.Dir(w.home), "AGENTS.md")
+	w.write(ancestor, []byte(strings.Repeat("a", 400)))
+	w.write(filepath.Join(w.home, "AGENTS.md"), []byte(strings.Repeat("b", 500)))
+	for _, tc := range []struct {
+		limit string
+		warn  bool
+	}{
+		{"1000", true},
+		{"1001", false},
+		{"9223372036854775807", false},
+	} {
+		w.write(filepath.Join(w.codex, "config.toml"), []byte("project_doc_max_bytes = "+tc.limit))
+		message := w.sizeStart(w.home, "resume")
+		if (message != "") != tc.warn || tc.warn && !strings.Contains(message, ancestor) {
+			t.Errorf("limit %s: want warning %v including ancestor, got %q", tc.limit, tc.warn, message)
+		}
+	}
+	w.write(filepath.Join(w.codex, "config.toml"), []byte("project_doc_max_bytes = 1001"))
+	w.write(filepath.Join(w.home, "AGENTS.md"), []byte(strings.Repeat("b", 501)))
+	if message := w.sizeStart(w.home, "resume"); !strings.Contains(message, "Combined size: 901 bytes") {
+		t.Errorf("fractional threshold must round up: %q", message)
 	}
 }
 

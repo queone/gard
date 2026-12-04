@@ -2,6 +2,28 @@
 
 One section per release, newest first: what the release added, changed, removed, or deferred in the product, its design, and its code, and why. Governance, toolchain, and release mechanics stay in `CHANGELOG.md` and git. Settled design is in `arch.md`. Search it to learn why a release changed the product.
 
+## v0.4.0
+
+Added:
+- At every Codex `SessionStart`, gard warns when the project instruction files Codex would load
+  reach 90 percent of `project_doc_max_bytes`, one file alone or all together.
+- From the repository root down to the working folder, each folder counts its non-empty `AGENTS.override.md`,
+  or else its non-empty `AGENTS.md`.
+- The limit comes from the top-level `project_doc_max_bytes` in `$CODEX_HOME/config.toml`, or 32768.
+- A limit gard cannot read, or an unreadable file, gives a message that the check is unverified.
+- The session log adds gate `size-warning` or `size-unverified`.
+
+Changed:
+- The previous Codex guard's `SessionStart` entry is no longer needed.
+
+Decisions:
+- The Director reopened the v0.2.0 decision that kept the size warning with the previous Codex guard.
+- gard reads only top-level `key = value` lines of `config.toml` and adds no TOML library.
+- gard checks the combined size too, since Codex may count the files against one limit.
+
+Risks:
+- Profiles, launch overrides, fallback file names, and root markers set in Codex's config are not checked.
+
 ## v0.3.0
 
 Added:

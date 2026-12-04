@@ -98,9 +98,17 @@ func decide(input []byte, env claude.Env) (o outcome) {
 	}()
 	if parseErr == nil && p.Event == SessionStart {
 		o.event = SessionStart
+		o.cwd = p.Cwd
 		var g string
 		g, o.message = sessionStart(env, p.SessionID, p.Source)
 		o.result = gate.Result{Decision: gate.None, Gates: []string{g}}
+		if sizeGate, message := instructionSize(env, p.Cwd); sizeGate != "" {
+			o.result.Gates = append(o.result.Gates, sizeGate)
+			if o.message != "" {
+				o.message += "\n"
+			}
+			o.message += message
+		}
 		return o
 	}
 	defaults, err := policy.Default()
