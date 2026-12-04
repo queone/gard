@@ -1,0 +1,71 @@
+# gard Architecture
+
+## Purpose
+
+gard keeps a coding agent's consequential actions behind a person's prompt, in every repository, while routine work
+runs without one. It enforces a small set of hard gates in the agent's own hook, because an agent treats written
+rules as advice.
+
+## System Summary
+
+The agent harness sends gard one tool call as JSON before the call runs. gard answers deny while a freeze file
+exists, ask for a call that reaches a hard gate, allow for an exempt or standing form, or nothing, which leaves the
+call to the harness's own rules. It appends one line per decision to a local log.
+
+## Current Platform
+
+- Go
+
+## Major Components
+
+- `cmd/gard`: the command line: `hook claude`, `check`, `policy`, `help`, and `version`, with one help renderer
+- `internal/claude`: the Claude Code `PreToolUse` adapter: input, freeze, output, and the reason layout
+- `internal/gate`: the engine: gates, wrappers, confirmed reads, standing forms, and exemptions
+- `internal/shell`: the pinned Bash parser, `mvdan.cc/sh/v3`, and the word helpers
+- `internal/policy`: the built-in default policy and the user and repository layers
+- `internal/logbook`: the local decision log and its key
+- `internal/privacy`: the test that keeps private data out of tracked files
+
+## Core Files
+
+- `AGENTS.md`: base governance contract
+- `plan.md`: prioritized roadmap and approved direction
+- `history.md`: per-release record of product changes, decisions, and risks, written during Package
+- `build.sh`: self-contained build / release-prep / release script (Bash 3.2+, no external tools)
+- `govna/development-cycle.md`: workflow from roadmap through release
+- `govna/ac-template.md`: acceptance-criteria template for new work
+- `govna/build-release.md`: build, test, and release rules
+
+## Data And Control Flow
+
+1. Claude Code runs `gard hook claude` with the tool call on standard input.
+2. gard checks the freeze path first; any entry there denies the call, whatever the policy says.
+3. It reads the call, then merges the default, user, and repository policies; a policy it cannot use asks.
+4. For a shell call, it parses the command line. Unless an added gate applies, an exempt form or a standing form is
+   allowed, and a confirmed read-only line gets no decision. Every other line is walked: each simple command, past plain wrappers, is checked
+   against the git, GitHub, release, cloud, and added gates, and each word against the control paths.
+5. Each finding becomes one reason line, and the prompt shows them under the `gard:` tag.
+6. gard checks the freeze again before an allow, writes its log line, and prints the answer.
+
+## AC Lifecycle Control Flow
+
+The governed change path is `Draft → Audit → Refine → Implement → Ratify → Package`. Draft creates the AC; Audit, Refine, Implement, and Ratify are the four AC phases; Package is post-Ratify release preparation and is not a fifth phase.
+
+Integrated audit adoption is the only command-mediated phase exception. It can advance one emitted adoption AC through immediate Audit and no-edit Refine, but it cannot enter Implement. Every unpackaged AC with implementation in the unreleased state enters the pending release batch, including work awaiting Ratify. A private pre-Implement calculation prevents that complete batch from growing beyond one 80-byte prefix-plus-summary message. Package requires every member to be Ratified, rejects excluded implemented work, and rechecks the complete batch before prep. A named request such as `Package AC<N>+AC<M>` establishes a fitting multi-AC batch; a standalone Package alias reuses the complete batch already established in the active session.
+
+## Architecture Notes
+
+- Trust boundary: the policy layers widen only from the user level. A repository policy travels with a clone that
+  an agent can edit, so it can only add gates; every exemption and standing tool lives in the user policy.
+- The default policy names no user, repository, or machine, so the public repository stays generic.
+- gard reads no govna file to decide a gate, and works the same with govna absent, present, or unreadable.
+- Fail closed: an unusable policy, unreadable input, a parse failure, or an unknown syntax form asks; a freeze
+  error denies. Claude Code's `onFailure: "block"` covers a gard that cannot run.
+- The parser is a pinned Go dependency, so a parser upgrade is a reviewed change with the decision table as its test.
+- An exemption checks each argument on its own; the exempted script checks how its arguments relate.
+- The log is local and hashes commands under a local key by default; gard has no network code.
+
+## Conventions
+
+- update this document when architecture or major workflow changes materially
+- keep implementation detail in code and stable architecture here

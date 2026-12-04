@@ -1,0 +1,3134 @@
+[
+ {
+  "name": "ask: ./build.sh v1.2.3 'msg'",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"./build.sh v1.2.3 'msg'\"}}",
+  "decision": "ask",
+  "part": "a release command"
+ },
+ {
+  "name": "ask: build.sh v0.164.12 x --yes",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"build.sh v0.164.12 x --yes\"}}",
+  "decision": "ask",
+  "part": "a release command"
+ },
+ {
+  "name": "ask: ../docs/build.sh v26.12.03a 'dated'",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"../docs/build.sh v26.12.03a 'dated'\"}}",
+  "decision": "ask",
+  "part": "a release command"
+ },
+ {
+  "name": "ask: /opt/x/code/app/build.sh v1.0.0 m",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"/opt/x/code/app/build.sh v1.0.0 m\"}}",
+  "decision": "ask",
+  "part": "a release command"
+ },
+ {
+  "name": "ask: bash build.sh v1.2.3 m",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"bash build.sh v1.2.3 m\"}}",
+  "decision": "ask",
+  "part": "a release command"
+ },
+ {
+  "name": "ask: sh -e ./build.sh v1.2.3 m",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"sh -e ./build.sh v1.2.3 m\"}}",
+  "decision": "ask",
+  "part": "a release command"
+ },
+ {
+  "name": "ask: cd ../app-engine && ./build.sh v0.8.3 'm' --yes",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cd ../app-engine && ./build.sh v0.8.3 'm' --yes\"}}",
+  "decision": "ask",
+  "part": "a release command"
+ },
+ {
+  "name": "ask: ./build.sh $v m",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"./build.sh $v m\"}}",
+  "decision": "ask",
+  "part": "a release command"
+ },
+ {
+  "name": "ask: git stash drop",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git stash drop\"}}",
+  "decision": "ask",
+  "part": "`git stash` can change"
+ },
+ {
+  "name": "ask: git stash clear",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git stash clear\"}}",
+  "decision": "ask",
+  "part": "`git stash` can change"
+ },
+ {
+  "name": "ask: gh secret set TOKEN",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh secret set TOKEN\"}}",
+  "decision": "ask",
+  "part": "`gh secret set` writes"
+ },
+ {
+  "name": "ask: gh secret remove TOKEN",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh secret remove TOKEN\"}}",
+  "decision": "ask",
+  "part": "`gh secret remove` writes"
+ },
+ {
+  "name": "ask: gh variable set X",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh variable set X\"}}",
+  "decision": "ask",
+  "part": "`gh variable set` writes"
+ },
+ {
+  "name": "ask: gh variable delete X",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh variable delete X\"}}",
+  "decision": "ask",
+  "part": "`gh variable delete` writes"
+ },
+ {
+  "name": "ask: gh workflow enable x.yml",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh workflow enable x.yml\"}}",
+  "decision": "ask",
+  "part": "`gh workflow enable` writes"
+ },
+ {
+  "name": "ask: gh workflow disable x.yml",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh workflow disable x.yml\"}}",
+  "decision": "ask",
+  "part": "`gh workflow disable` writes"
+ },
+ {
+  "name": "ask: gh run rerun 5",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh run rerun 5\"}}",
+  "decision": "ask",
+  "part": "`gh run rerun` writes"
+ },
+ {
+  "name": "ask: gh run cancel 5",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh run cancel 5\"}}",
+  "decision": "ask",
+  "part": "`gh run cancel` writes"
+ },
+ {
+  "name": "ask: gh run delete 5",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh run delete 5\"}}",
+  "decision": "ask",
+  "part": "`gh run delete` writes"
+ },
+ {
+  "name": "ask: gh label create x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh label create x\"}}",
+  "decision": "ask",
+  "part": "`gh label create` writes"
+ },
+ {
+  "name": "ask: gh label delete x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh label delete x\"}}",
+  "decision": "ask",
+  "part": "`gh label delete` writes"
+ },
+ {
+  "name": "ask: gh cache delete x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh cache delete x\"}}",
+  "decision": "ask",
+  "part": "`gh cache delete` writes"
+ },
+ {
+  "name": "ask: gh -R o/r secret set X",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh -R o/r secret set X\"}}",
+  "decision": "ask",
+  "part": "`gh secret set` writes"
+ },
+ {
+  "name": "ask: aws s3 cp x s3://y/x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws s3 cp x s3://y/x\"}}",
+  "decision": "ask",
+  "part": "a cloud call"
+ },
+ {
+  "name": "ask: aws ec2 terminate-instances --instance-ids i-1",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws ec2 terminate-instances --instance-ids i-1\"}}",
+  "decision": "ask",
+  "part": "a cloud call"
+ },
+ {
+  "name": "ask: aws ssm send-command --document-name x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws ssm send-command --document-name x\"}}",
+  "decision": "ask",
+  "part": "a cloud call"
+ },
+ {
+  "name": "ask: aws secretsmanager get-secret-value --secret-id x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws secretsmanager get-secret-value --secret-id x\"}}",
+  "decision": "ask",
+  "part": "a cloud call"
+ },
+ {
+  "name": "ask: aws ssm get-parameter --name x --with-decryption",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws ssm get-parameter --name x --with-decryption\"}}",
+  "decision": "ask",
+  "part": "a cloud call"
+ },
+ {
+  "name": "ask: aws sts get-session-token",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws sts get-session-token\"}}",
+  "decision": "ask",
+  "part": "a cloud call"
+ },
+ {
+  "name": "ask: aws ecr get-login-password",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws ecr get-login-password\"}}",
+  "decision": "ask",
+  "part": "a cloud call"
+ },
+ {
+  "name": "ask: aws kms decrypt --ciphertext-blob x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws kms decrypt --ciphertext-blob x\"}}",
+  "decision": "ask",
+  "part": "a cloud call"
+ },
+ {
+  "name": "ask: aws s3api get-object --bucket x --key y /tmp/out",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws s3api get-object --bucket x --key y /tmp/out\"}}",
+  "decision": "ask",
+  "part": "a cloud call"
+ },
+ {
+  "name": "ask: aws ec2 describe-instances --cli-input-json file:///tmp/x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws ec2 describe-instances --cli-input-json file:///tmp/x\"}}",
+  "decision": "ask",
+  "part": "a cloud call"
+ },
+ {
+  "name": "ask: aws sts get-caller-identity --endpoint-url https://example.invalid",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws sts get-caller-identity --endpoint-url https://example.invalid\"}}",
+  "decision": "ask",
+  "part": "a cloud call"
+ },
+ {
+  "name": "ask: aws --profile x sts get-caller-identity",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws --profile x sts get-caller-identity\"}}",
+  "decision": "ask",
+  "part": "a cloud call"
+ },
+ {
+  "name": "ask: az keyvault secret show --name x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"az keyvault secret show --name x\"}}",
+  "decision": "ask",
+  "part": "a cloud call"
+ },
+ {
+  "name": "ask: az storage account keys list -n x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"az storage account keys list -n x\"}}",
+  "decision": "ask",
+  "part": "a cloud call"
+ },
+ {
+  "name": "ask: az account get-access-token",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"az account get-access-token\"}}",
+  "decision": "ask",
+  "part": "a cloud call"
+ },
+ {
+  "name": "ask: az group delete -n x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"az group delete -n x\"}}",
+  "decision": "ask",
+  "part": "a cloud call"
+ },
+ {
+  "name": "ask: ls; aws $op",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls; aws $op\"}}",
+  "decision": "ask",
+  "part": "a cloud call"
+ },
+ {
+  "name": "ask: syncer add /tmp/AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"syncer add /tmp/AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a cloud call"
+ },
+ {
+  "name": "ask: git -C /tmp/x commit -m y",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git -C /tmp/x commit -m y\"}}",
+  "decision": "ask",
+  "part": "`git commit` can change"
+ },
+ {
+  "name": "ask: git -C ~/code/x push",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git -C ~/code/x push\"}}",
+  "decision": "ask",
+  "part": "`git push` can change"
+ },
+ {
+  "name": "ask: git -c user.name=x commit -m y",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git -c user.name=x commit -m y\"}}",
+  "decision": "ask",
+  "part": "`git commit` can change"
+ },
+ {
+  "name": "ask: /usr/bin/git push",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"/usr/bin/git push\"}}",
+  "decision": "ask",
+  "part": "`git push` can change"
+ },
+ {
+  "name": "ask: git --no-pager tag",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git --no-pager tag\"}}",
+  "decision": "ask",
+  "part": "`git tag` can change"
+ },
+ {
+  "name": "ask: git $sub",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git $sub\"}}",
+  "decision": "ask",
+  "part": "not plain text"
+ },
+ {
+  "name": "ask: git comm?t",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git comm?t\"}}",
+  "decision": "ask",
+  "part": "not plain text"
+ },
+ {
+  "name": "ask: gh pr create --title x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh pr create --title x\"}}",
+  "decision": "ask",
+  "part": "`gh pr create` writes"
+ },
+ {
+  "name": "ask: gh issue close 5",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh issue close 5\"}}",
+  "decision": "ask",
+  "part": "`gh issue close` writes"
+ },
+ {
+  "name": "ask: gh pr -R o/r merge 5",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh pr -R o/r merge 5\"}}",
+  "decision": "ask",
+  "part": "`gh pr merge` writes"
+ },
+ {
+  "name": "ask: gh release create v1",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh release create v1\"}}",
+  "decision": "ask",
+  "part": "`gh release create` writes"
+ },
+ {
+  "name": "ask: gh repo delete x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh repo delete x\"}}",
+  "decision": "ask",
+  "part": "`gh repo delete` writes"
+ },
+ {
+  "name": "ask: gh api -X POST repos/o/r",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api -X POST repos/o/r\"}}",
+  "decision": "ask",
+  "part": "`gh api`"
+ },
+ {
+  "name": "ask: gh pr $action",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh pr $action\"}}",
+  "decision": "ask",
+  "part": "not plain text"
+ },
+ {
+  "name": "ask: ls && git push",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls && git push\"}}",
+  "decision": "ask",
+  "part": "`git push` can change"
+ },
+ {
+  "name": "ask: echo $(git commit -m x)",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"echo $(git commit -m x)\"}}",
+  "decision": "ask",
+  "part": "`git commit` can change"
+ },
+ {
+  "name": "ask: (cd x && ./build.sh v1.0.0 m)",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"(cd x && ./build.sh v1.0.0 m)\"}}",
+  "decision": "ask",
+  "part": "a release command"
+ },
+ {
+  "name": "ask: for f in a b; do git rm $f; done",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"for f in a b; do git rm $f; done\"}}",
+  "decision": "ask",
+  "part": "`git rm` can change"
+ },
+ {
+  "name": "ask: if true; then gh pr merge 5; fi",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"if true; then gh pr merge 5; fi\"}}",
+  "decision": "ask",
+  "part": "`gh pr merge` writes"
+ },
+ {
+  "name": "ask: ls <(git stash drop)",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls <(git stash drop)\"}}",
+  "decision": "ask",
+  "part": "`git stash` can change"
+ },
+ {
+  "name": "ask: f() { git push; }; f",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"f() { git push; }; f\"}}",
+  "decision": "ask",
+  "part": "`git push` can change"
+ },
+ {
+  "name": "ask: git push &",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git push &\"}}",
+  "decision": "ask",
+  "part": "`git push` can change"
+ },
+ {
+  "name": "ask: coproc git push",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"coproc git push\"}}",
+  "decision": "ask",
+  "part": "`git push` can change"
+ },
+ {
+  "name": "ask: time git push",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"time git push\"}}",
+  "decision": "ask",
+  "part": "`git push` can change"
+ },
+ {
+  "name": "ask: FOO=1 git push",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"FOO=1 git push\"}}",
+  "decision": "ask",
+  "part": "`git push` can change"
+ },
+ {
+  "name": "ask: timeout 5 git push",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"timeout 5 git push\"}}",
+  "decision": "ask",
+  "part": "`git push` can change"
+ },
+ {
+  "name": "ask: timeout -s KILL 5 gh pr merge 5",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"timeout -s KILL 5 gh pr merge 5\"}}",
+  "decision": "ask",
+  "part": "`gh pr merge` writes"
+ },
+ {
+  "name": "ask: nohup git push",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"nohup git push\"}}",
+  "decision": "ask",
+  "part": "`git push` can change"
+ },
+ {
+  "name": "ask: env FOO=1 git push",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"env FOO=1 git push\"}}",
+  "decision": "ask",
+  "part": "`git push` can change"
+ },
+ {
+  "name": "ask: env -u X git push",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"env -u X git push\"}}",
+  "decision": "ask",
+  "part": "`git push` can change"
+ },
+ {
+  "name": "ask: nice -n 5 ./build.sh v1.0.0 m",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"nice -n 5 ./build.sh v1.0.0 m\"}}",
+  "decision": "ask",
+  "part": "a release command"
+ },
+ {
+  "name": "ask: command git push",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"command git push\"}}",
+  "decision": "ask",
+  "part": "`git push` can change"
+ },
+ {
+  "name": "ask: exec git push",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"exec git push\"}}",
+  "decision": "ask",
+  "part": "`git push` can change"
+ },
+ {
+  "name": "ask: /usr/bin/env git push",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"/usr/bin/env git push\"}}",
+  "decision": "ask",
+  "part": "`git push` can change"
+ },
+ {
+  "name": "ask: $cmd test",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"$cmd test\"}}",
+  "decision": "ask",
+  "part": "not plain text"
+ },
+ {
+  "name": "ask: \"$(which go)\" test",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"\\\"$(which go)\\\" test\"}}",
+  "decision": "ask",
+  "part": "not plain text"
+ },
+ {
+  "name": "ask: g? test",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"g? test\"}}",
+  "decision": "ask",
+  "part": "not plain text"
+ },
+ {
+  "name": "ask: \\go test",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"\\\\go test\"}}",
+  "decision": "ask",
+  "part": "not plain text"
+ },
+ {
+  "name": "ask: ls (",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls (\"}}",
+  "decision": "ask",
+  "part": "parser rejects"
+ },
+ {
+  "name": "ask: if then",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"if then\"}}",
+  "decision": "ask",
+  "part": "parser rejects"
+ },
+ {
+  "name": "ask: git am x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git am x\"}}",
+  "decision": "ask",
+  "part": "`git am` can change"
+ },
+ {
+  "name": "ask: git apply x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git apply x\"}}",
+  "decision": "ask",
+  "part": "`git apply` can change"
+ },
+ {
+  "name": "ask: git checkout x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git checkout x\"}}",
+  "decision": "ask",
+  "part": "`git checkout` can change"
+ },
+ {
+  "name": "ask: git cherry-pick x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git cherry-pick x\"}}",
+  "decision": "ask",
+  "part": "`git cherry-pick` can change"
+ },
+ {
+  "name": "ask: git clean x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git clean x\"}}",
+  "decision": "ask",
+  "part": "`git clean` can change"
+ },
+ {
+  "name": "ask: git commit x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git commit x\"}}",
+  "decision": "ask",
+  "part": "`git commit` can change"
+ },
+ {
+  "name": "ask: git config x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git config x\"}}",
+  "decision": "ask",
+  "part": "`git config` can change"
+ },
+ {
+  "name": "ask: git merge x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git merge x\"}}",
+  "decision": "ask",
+  "part": "`git merge` can change"
+ },
+ {
+  "name": "ask: git pull x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git pull x\"}}",
+  "decision": "ask",
+  "part": "`git pull` can change"
+ },
+ {
+  "name": "ask: git push x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git push x\"}}",
+  "decision": "ask",
+  "part": "`git push` can change"
+ },
+ {
+  "name": "ask: git rebase x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git rebase x\"}}",
+  "decision": "ask",
+  "part": "`git rebase` can change"
+ },
+ {
+  "name": "ask: git reset x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git reset x\"}}",
+  "decision": "ask",
+  "part": "`git reset` can change"
+ },
+ {
+  "name": "ask: git restore x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git restore x\"}}",
+  "decision": "ask",
+  "part": "`git restore` can change"
+ },
+ {
+  "name": "ask: git revert x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git revert x\"}}",
+  "decision": "ask",
+  "part": "`git revert` can change"
+ },
+ {
+  "name": "ask: git rm x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git rm x\"}}",
+  "decision": "ask",
+  "part": "`git rm` can change"
+ },
+ {
+  "name": "ask: git switch x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git switch x\"}}",
+  "decision": "ask",
+  "part": "`git switch` can change"
+ },
+ {
+  "name": "ask: git tag x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git tag x\"}}",
+  "decision": "ask",
+  "part": "`git tag` can change"
+ },
+ {
+  "name": "ask: git update-ref x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git update-ref x\"}}",
+  "decision": "ask",
+  "part": "`git update-ref` can change"
+ },
+ {
+  "name": "ask: git worktree x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git worktree x\"}}",
+  "decision": "ask",
+  "part": "`git worktree` can change"
+ },
+ {
+  "name": "ask: cp /tmp/x .claude/settings.json",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cp /tmp/x .claude/settings.json\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: sd a b AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"sd a b AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: tee -a docs/agents.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"tee -a docs/agents.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: rm ~/.local/state/agents/freeze",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rm ~/.local/state/agents/freeze\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: touch \"$HOME/.local/state/agents/freeze\"",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"touch \\\"$HOME/.local/state/agents/freeze\\\"\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: ln -sf /tmp/x ~/.local/state/agents",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ln -sf /tmp/x ~/.local/state/agents\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: mv /tmp/g.py ~/.config/claude/hooks/guard.py",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"mv /tmp/g.py ~/.config/claude/hooks/guard.py\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: mkdir -p ~/.config/claude/hooks",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"mkdir -p ~/.config/claude/hooks\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: chmod 600 .claude/hooks/x.sh",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"chmod 600 .claude/hooks/x.sh\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: syncer push ~/.config/claude/settings.json",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"syncer push ~/.config/claude/settings.json\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: find . -name AGENTS.md -delete",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"find . -name AGENTS.md -delete\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: tar -xf x.tar -C .claude/hooks",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"tar -xf x.tar -C .claude/hooks\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: echo x > .claude/settings.json",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"echo x > .claude/settings.json\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: cat x >> ~/.config/claude/settings.json",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cat x >> ~/.config/claude/settings.json\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: echo x > \"$HOME/.claude/settings.local.json\"",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"echo x > \\\"$HOME/.claude/settings.local.json\\\"\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: rg x AGENTS.md > .claude/settings.json",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rg x AGENTS.md > .claude/settings.json\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: cat x | tee .claude/settings.json",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cat x | tee .claude/settings.json\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: > AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"> AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: { cat a; } > AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"{ cat a; } > AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: git diff --output=AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git diff --output=AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: git diff --output AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git diff --output AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: git diff --outp=AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git diff --outp=AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: rg --pre /tmp/writer x AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rg --pre /tmp/writer x AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: rg --pre=/tmp/writer x AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rg --pre=/tmp/writer x AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: rg -z x AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rg -z x AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: git grep -Oless x AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git grep -Oless x AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: git archive --output=AGENTS.md HEAD",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git archive --output=AGENTS.md HEAD\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: git -c diff.external=/tmp/w diff AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git -c diff.external=/tmp/w diff AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: fd AGENTS.md -X rm",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"fd AGENTS.md -X rm\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: rg $opts x AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rg $opts x AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: rg {--pre=/tmp/w,x} AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rg {--pre=/tmp/w,x} AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: rg -e -- --pre=/tmp/w x AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rg -e -- --pre=/tmp/w x AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: /tmp/x/cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"/tmp/x/cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: printf -v PATH /tmp/untrusted; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"printf -v PATH /tmp/untrusted; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: read PATH < /tmp/search-path; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"read PATH < /tmp/search-path; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: builtin printf -v PATH /tmp/untrusted; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"builtin printf -v PATH /tmp/untrusted; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: builtin read PATH < /tmp/search-path; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"builtin read PATH < /tmp/search-path; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: read -r PATH < /tmp/p; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"read -r PATH < /tmp/p; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: mapfile PATH < /tmp/p; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"mapfile PATH < /tmp/p; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: getopts a PATH; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"getopts a PATH; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: declare PATH=/tmp/x; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"declare PATH=/tmp/x; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: declare -n ref=PATH; ref=/tmp/x; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"declare -n ref=PATH; ref=/tmp/x; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: let PATH=0; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"let PATH=0; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: ((PATH=0)); cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"((PATH=0)); cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: echo $((PATH=0)); cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"echo $((PATH=0)); cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: : ${PATH:=/tmp/x}; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \": ${PATH:=/tmp/x}; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: echo ${PATH:=/tmp/x}; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"echo ${PATH:=/tmp/x}; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: [[ 0 -eq PATH=0 ]]; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"[[ 0 -eq PATH=0 ]]; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: [ 0 -eq PATH=0 ]; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"[ 0 -eq PATH=0 ]; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: test -v 'a[$(id)]'; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"test -v 'a[$(id)]'; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: for PATH in /tmp/x; do cat AGENTS.md; done",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"for PATH in /tmp/x; do cat AGENTS.md; done\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: unset PATH; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"unset PATH; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: trap 'PATH=/tmp/x' DEBUG; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"trap 'PATH=/tmp/x' DEBUG; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: set -a; RIPGREP_CONFIG_PATH=/tmp/cfg; rg x AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"set -a; RIPGREP_CONFIG_PATH=/tmp/cfg; rg x AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: declare -x RIPGREP_CONFIG_PATH=/tmp/cfg; rg x AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"declare -x RIPGREP_CONFIG_PATH=/tmp/cfg; rg x AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: hash -p /tmp/x/cat cat; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"hash -p /tmp/x/cat cat; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: alias cat=sd; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"alias cat=sd; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: enable -f /tmp/x.so cat; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"enable -f /tmp/x.so cat; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: cat() { sd a b \"$@\"; }; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cat() { sd a b \\\"$@\\\"; }; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: PATH=/tmp/x:$PATH; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"PATH=/tmp/x:$PATH; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: unknowncommand; cat AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"unknowncommand; cat AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: curl -oAGENTS.md https://example.com",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"curl -oAGENTS.md https://example.com\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: curl -sSoAGENTS.md https://example.com",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"curl -sSoAGENTS.md https://example.com\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: sort -oAGENTS.md x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"sort -oAGENTS.md x\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: sort --output=AGENTS.md x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"sort --output=AGENTS.md x\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: dd if=/tmp/x of=AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"dd if=/tmp/x of=AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: sed -n 'w AGENTS.md' x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"sed -n 'w AGENTS.md' x\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: sed -n '1,5p;w x' AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"sed -n '1,5p;w x' AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: sed -n 1,5p -i AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"sed -n 1,5p -i AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: sed -n -i 1,5p AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"sed -n -i 1,5p AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: sed 1,5p AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"sed 1,5p AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: sed -n $r AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"sed -n $r AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: awk '{print > \"AGENTS.md\"}' x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"awk '{print > \\\"AGENTS.md\\\"}' x\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: cp x AGENTS\\.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cp x AGENTS\\\\.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: cp x AGENTS\".md\"",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cp x AGENTS\\\".md\\\"\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: cp x 'AGENTS.md'",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cp x 'AGENTS.md'\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: for f in AGENTS.md; do sd a b \"$f\"; done",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"for f in AGENTS.md; do sd a b \\\"$f\\\"; done\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: f=AGENTS.md; sd a b \"$f\"",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"f=AGENTS.md; sd a b \\\"$f\\\"\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: rsync -a /tmp/x/ .claude/",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rsync -a /tmp/x/ .claude/\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: mv .claude /tmp/y",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"mv .claude /tmp/y\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: cd .claude && cp /tmp/x settings.json",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cd .claude && cp /tmp/x settings.json\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: cd ~/.config/claude",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cd ~/.config/claude\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: cat \"$HOME/.claude/settings.json\"",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cat \\\"$HOME/.claude/settings.json\\\"\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: wc -w *.md AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"wc -w *.md AGENTS.md\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: x=$(rg -c foo AGENTS.md)",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"x=$(rg -c foo AGENTS.md)\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: [[ -f AGENTS.md ]] && echo yes",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"[[ -f AGENTS.md ]] && echo yes\"}}",
+  "decision": "ask",
+  "part": "a control path"
+ },
+ {
+  "name": "ask: git tag --sort=-v:refname v2",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git tag --sort=-v:refname v2\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: git tag -d v1",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git tag -d v1\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: timeout 5 gh run rerun 1",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"timeout 5 gh run rerun 1\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: git tag --sort=-v:refname | sh",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git tag --sort=-v:refname | sh\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: git tag -l > x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git tag -l > x\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: git tag -l | head -3 > x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git tag -l | head -3 > x\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: go version && git branch -D x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"go version && git branch -D x\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: git tag --list --delete x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git tag --list --delete x\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: git tag -l -d x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git tag -l -d x\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: git tag --list v*",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git tag --list v*\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: git tag --list \"$(touch x)\"",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git tag --list \\\"$(touch x)\\\"\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: git config --get --unset",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git config --get --unset\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: git config --get core.editor x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git config --get core.editor x\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: git tag v1",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git tag v1\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: git config core.editor vi",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git config core.editor vi\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: go version '",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"go version '\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: git branch -d x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git branch -d x\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: git branch -D x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git branch -D x\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: git branch --delete x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git branch --delete x\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: git branch -Df x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git branch -Df x\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: git -C /tmp/x branch -D x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git -C /tmp/x branch -D x\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: /usr/bin/git -c user.name=x branch -d x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"/usr/bin/git -c user.name=x branch -d x\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: git remote set-url origin x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git remote set-url origin x\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: git -C /tmp/x remote add origin x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git -C /tmp/x remote add origin x\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: git remote remove x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git remote remove x\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: git remote rename x y",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git remote rename x y\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: gh workflow run x.yml",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh workflow run x.yml\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: gh -R o/r workflow run x.yml",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh -R o/r workflow run x.yml\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: gh workflow -R o/r run x.yml",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh workflow -R o/r run x.yml\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: /opt/homebrew/bin/gh workflow run x.yml",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"/opt/homebrew/bin/gh workflow run x.yml\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "ask: ls; git tag -l > x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls; git tag -l > x\"}}",
+  "decision": "ask",
+  "part": "`git tag`"
+ },
+ {
+  "name": "ask: ls; git tag -l | head -3 > x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls; git tag -l | head -3 > x\"}}",
+  "decision": "ask",
+  "part": "`git tag`"
+ },
+ {
+  "name": "ask: ls; git tag --list v*",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls; git tag --list v*\"}}",
+  "decision": "ask",
+  "part": "`git tag`"
+ },
+ {
+  "name": "ask: ls; git tag -l | sh",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls; git tag -l | sh\"}}",
+  "decision": "ask",
+  "part": "`git tag`"
+ },
+ {
+  "name": "ask: ls && (git tag -l)",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls && (git tag -l)\"}}",
+  "decision": "ask",
+  "part": "`git tag`"
+ },
+ {
+  "name": "ask: ls && ! git tag -l",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls && ! git tag -l\"}}",
+  "decision": "ask",
+  "part": "`git tag`"
+ },
+ {
+  "name": "ask: ls && git tag -l &",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls && git tag -l &\"}}",
+  "decision": "ask",
+  "part": "`git tag`"
+ },
+ {
+  "name": "ask: git status; git tag v1",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git status; git tag v1\"}}",
+  "decision": "ask",
+  "part": "`git tag` can change"
+ },
+ {
+  "name": "ask: git status; git tag -d v1",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git status; git tag -d v1\"}}",
+  "decision": "ask",
+  "part": "`git tag`"
+ },
+ {
+  "name": "ask: ls; git tag -l \"$x\"",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls; git tag -l \\\"$x\\\"\"}}",
+  "decision": "ask",
+  "part": "`git tag`"
+ },
+ {
+  "name": "ask: ls; git -C /tmp/x tag --sort=-v:refname",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls; git -C /tmp/x tag --sort=-v:refname\"}}",
+  "decision": "ask",
+  "part": "`git tag`"
+ },
+ {
+  "name": "ask: ls; git config --get",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls; git config --get\"}}",
+  "decision": "ask",
+  "part": "`git config`"
+ },
+ {
+  "name": "ask: ls; git tag --list; git push",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls; git tag --list; git push\"}}",
+  "decision": "ask",
+  "part": "`git push`"
+ },
+ {
+  "name": "pass: ls -la",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls -la\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: rg -n foo .",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rg -n foo .\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git status",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git status\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git diff",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git diff\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git log --oneline -5",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git log --oneline -5\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git show HEAD",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git show HEAD\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git -C . status",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git -C . status\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git -C ~/code/x log -1",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git -C ~/code/x log -1\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git describe --tags",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git describe --tags\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: gh pr view 5",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh pr view 5\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: gh pr list",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh pr list\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: gh release list",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh release list\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: gh issue view 3",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh issue view 3\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: gh pr view $n",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh pr view $n\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: FOO=1",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"FOO=1\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: x=$(ls); echo \"$x\"",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"x=$(ls); echo \\\"$x\\\"\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: [ -f x ] && ls",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"[ -f x ] && ls\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: cat <<EOF\ntext\nEOF",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cat <<EOF\\ntext\\nEOF\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: ",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: rg -n foo AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rg -n foo AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: rg -n -C3 'x y' AGENTS.md docs/",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rg -n -C3 'x y' AGENTS.md docs/\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: rg -c x AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rg -c x AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: rg -nF -e a -e b AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rg -nF -e a -e b AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: rg -n x AGENTS.md | head -5",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rg -n x AGENTS.md | head -5\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: rg x .claude/",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rg x .claude/\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git diff AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git diff AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git diff -- AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git diff -- AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git diff --stat HEAD~1 -- AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git diff --stat HEAD~1 -- AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git diff --no-index /tmp/a AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git diff --no-index /tmp/a AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git --no-pager diff --cached -- AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git --no-pager diff --cached -- AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git -C ~/code/docs diff -- AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git -C ~/code/docs diff -- AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git log --oneline -5 -- AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git log --oneline -5 -- AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git log -p --follow -- AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git log -p --follow -- AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git blame -L 10,20 AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git blame -L 10,20 AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git show HEAD:AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git show HEAD:AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git status --short AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git status --short AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: diff -u /tmp/a AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"diff -u /tmp/a AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: diff <(git show HEAD:AGENTS.md) AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"diff <(git show HEAD:AGENTS.md) AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: cmp /tmp/a AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cmp /tmp/a AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: wc -w AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"wc -w AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: wc -w docs/*.md AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"wc -w docs/*.md AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: cat .claude/settings.json",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cat .claude/settings.json\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: cat AGENTS.md > /tmp/copy.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cat AGENTS.md > /tmp/copy.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: cat < AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cat < AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: cat <<EOF\nsee AGENTS.md\nEOF",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cat <<EOF\\nsee AGENTS.md\\nEOF\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: head -50 AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"head -50 AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: tail -n 20 AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"tail -n 20 AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: jq . ~/.config/claude/settings.json",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"jq . ~/.config/claude/settings.json\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: jq -r .hooks .claude/settings.json",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"jq -r .hooks .claude/settings.json\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: ls .claude",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls .claude\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: ls -la ~/.local/state/agents",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls -la ~/.local/state/agents\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: stat -f %m AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"stat -f %m AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: shasum -a 256 AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"shasum -a 256 AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: fd -t f AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"fd -t f AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: [ -f AGENTS.md ] && echo yes",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"[ -f AGENTS.md ] && echo yes\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: echo \"see AGENTS.md\"",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"echo \\\"see AGENTS.md\\\"\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: printf '%s\\n' AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"printf '%s\\\\n' AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: echo \"count: $(rg -c foo AGENTS.md)\"",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"echo \\\"count: $(rg -c foo AGENTS.md)\\\"\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: cd ~/code/docs && git diff -- AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cd ~/code/docs && git diff -- AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: rg -n x AGENTS.md | sort | uniq -c",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rg -n x AGENTS.md | sort | uniq -c\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: rg -n x AGENTS.md || true",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rg -n x AGENTS.md || true\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: if rg -q x AGENTS.md; then echo yes; fi",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"if rg -q x AGENTS.md; then echo yes; fi\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git rev-parse --show-toplevel; rg x AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git rev-parse --show-toplevel; rg x AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git diff -- AGENTS.md > /tmp/a.diff",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git diff -- AGENTS.md > /tmp/a.diff\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git diff -- AGENTS.md | sed -n 1,20p",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git diff -- AGENTS.md | sed -n 1,20p\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: wc -w AGENTS.md; date",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"wc -w AGENTS.md; date\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: (cd docs && wc -w AGENTS.md)",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"(cd docs && wc -w AGENTS.md)\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: sed -n 1,22p ~/.config/claude/hooks/guard_test.py",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"sed -n 1,22p ~/.config/claude/hooks/guard_test.py\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: sed -n '664,672p' AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"sed -n '664,672p' AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: sed -n '5p;40,$p' AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"sed -n '5p;40,$p' AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: sed -n 1,5p AGENTS.md | head -3",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"sed -n 1,5p AGENTS.md | head -3\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: sed -n 1,5p .claude/settings.json ~/.config/claude/settings.json",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"sed -n 1,5p .claude/settings.json ~/.config/claude/settings.json\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: go test ./...",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"go test ./...\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: /opt/homebrew/bin/go build ./...",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"/opt/homebrew/bin/go build ./...\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: GO vet ./...",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"GO vet ./...\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: gofmt -l .",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gofmt -l .\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: staticcheck ./...",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"staticcheck ./...\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: bash -c 'go test ./...'",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"bash -c 'go test ./...'\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: sh x.sh",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"sh x.sh\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: zsh -c ls",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"zsh -c ls\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: python3 -c 'print(1)'",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"python3 -c 'print(1)'\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: python3.15 x.py",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"python3.15 x.py\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: /usr/bin/python3 x.py",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"/usr/bin/python3 x.py\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: node x.js",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"node x.js\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: perl -e 1",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"perl -e 1\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: ruby -e 1",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ruby -e 1\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: env FOO=1 ls",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"env FOO=1 ls\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: nohup sleep 1",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"nohup sleep 1\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: time ls",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"time ls\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: timeout 5 ls",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"timeout 5 ls\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: fd x | xargs rg y",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"fd x | xargs rg y\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: npm run build",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"npm run build\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: npx playwright test",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"npx playwright test\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: command -v go",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"command -v go\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: eval ls",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"eval ls\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: source x.sh",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"source x.sh\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: . x.sh",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \". x.sh\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: exec ls",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"exec ls\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: osascript -e 'beep'",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"osascript -e 'beep'\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: /bin/bash x.sh",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"/bin/bash x.sh\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: ./build.sh",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"./build.sh\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: build.sh",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"build.sh\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: ./build.sh prep v1.2.3 m",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"./build.sh prep v1.2.3 m\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: ../docs/build.sh prep",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"../docs/build.sh prep\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: bash build.sh",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"bash build.sh\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: ./build.sh vet",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"./build.sh vet\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: ui-check/validate.sh full",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ui-check/validate.sh full\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: ./tools/consult.sh ask x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"./tools/consult.sh ask x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: deploy/local/local.sh up",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"deploy/local/local.sh up\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: deploy/host/vm.sh deploy v1",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"deploy/host/vm.sh deploy v1\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: ls && go test ./...",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls && go test ./...\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: echo $(go env GOPATH)",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"echo $(go env GOPATH)\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: for f in a b; do bash $f; done",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"for f in a b; do bash $f; done\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: ls <(python3 x.py)",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls <(python3 x.py)\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: ls &",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls &\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: coproc cat",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"coproc cat\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: FOO=1 ls",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"FOO=1 ls\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: APP_VALIDATE_FORCE=1 ui-check/validate.sh full",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"APP_VALIDATE_FORCE=1 ui-check/validate.sh full\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: export FOO=1",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"export FOO=1\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git init",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git init\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git add -A",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git add -A\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git mv a b",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git mv a b\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git fetch",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git fetch\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git clone https://x/y",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git clone https://x/y\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git stash",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git stash\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git stash list",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git stash list\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git stash pop",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git stash pop\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git -C /tmp/x add .",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git -C /tmp/x add .\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: echo x; aws iam get-user",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"echo x; aws iam get-user\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: echo x; az account show",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"echo x; az account show\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: echo x; syncer ls",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"echo x; syncer ls\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: if true; then aws sts get-caller-identity; fi",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"if true; then aws sts get-caller-identity; fi\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: echo x | provisioner apply",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"echo x | provisioner apply\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: aws sts get-caller-identity > /tmp/out",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws sts get-caller-identity > /tmp/out\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: aws sts get-caller-identity; touch /tmp/out",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws sts get-caller-identity; touch /tmp/out\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: go version",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"go version\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git tag --list",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git tag --list\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git tag -l",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git tag -l\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git tag --list v1",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git tag --list v1\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git tag --list 'v*'",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git tag --list 'v*'\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git config --get remote.origin.url",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git config --get remote.origin.url\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: timeout 5 go version",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"timeout 5 go version\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: timeout 10 git tag --list",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"timeout 10 git tag --list\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: timeout 7 git config --get core.editor",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"timeout 7 git config --get core.editor\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: go env",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"go env\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: go env GOPATH GOBIN GOMODCACHE",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"go env GOPATH GOBIN GOMODCACHE\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: app -v",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"app -v\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: ~/.go/bin/app -v",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"~/.go/bin/app -v\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git tag --sort=-v:refname",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git tag --sort=-v:refname\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git tag -l --sort=-v:refname",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git tag -l --sort=-v:refname\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git tag --sort=-v:refname | head -3",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git tag --sort=-v:refname | head -3\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: gh run list --workflow image.yml --limit 3",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh run list --workflow image.yml --limit 3\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: gh run view 46507567105 --log-failed",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh run view 46507567105 --log-failed\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: gh run watch 46507567105 --exit-status",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh run watch 46507567105 --exit-status\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: timeout 900 gh run watch 46507567105 --exit-status",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"timeout 900 gh run watch 46507567105 --exit-status\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: timeout 15m go env GOPATH",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"timeout 15m go env GOPATH\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: go version && git tag -l",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"go version && git tag -l\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: curl -q -fsS https://example.org/",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"curl -q -fsS https://example.org/\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: curl -d x https://example.org/",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"curl -d x https://example.org/\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: go env -w GOPATH=/x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"go env -w GOPATH=/x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: go env -u GOPATH",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"go env -u GOPATH\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: go env gopath",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"go env gopath\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: timeout 5 xargs ls",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"timeout 5 xargs ls\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: go version | tail -f",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"go version | tail -f\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: app -v; go test ./...",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"app -v; go test ./...\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: go version -m x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"go version -m x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: go version > x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"go version > x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: go version &",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"go version &\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: GO version",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"GO version\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: /opt/homebrew/bin/go version",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"/opt/homebrew/bin/go version\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: go \"version\"",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"go \\\"version\\\"\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: timeout 0 go version",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"timeout 0 go version\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: timeout -s KILL 5 go version",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"timeout -s KILL 5 go version\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: timeout 5 timeout 5 go version",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"timeout 5 timeout 5 go version\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: timeout 5 go test ./...",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"timeout 5 go test ./...\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git status --short; git tag --sort=-v:refname | head -2",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git status --short; git tag --sort=-v:refname | head -2\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: git status && git config --get core.editor",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git status && git config --get core.editor\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: ls; git tag -l v1",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls; git tag -l v1\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: ls || git tag --list | tail -1",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls || git tag --list | tail -1\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: go version; touch x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"go version; touch x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "pass: timeout 5 go version; touch x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"timeout 5 go version; touch x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "read operand: git -C /tmp/x remote get-url add",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git -C /tmp/x remote get-url add\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "read operand: gh -R o/r workflow view run",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh -R o/r workflow view run\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gap: make test",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"make test\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gap: ./script.sh",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"./script.sh\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gap: scripts/run.sh",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"scripts/run.sh\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gap: cargo test",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cargo test\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gap: docker run x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"docker run x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gap: echo x > file",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"echo x > file\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gap: sed -i '' s/a/b/ f",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"sed -i '' s/a/b/ f\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gap: rg --pre cat x .",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rg --pre cat x .\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gap: fd -x rm",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"fd -x rm\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gap: rm -rf build",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rm -rf build\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gap: curl -s https://example.com",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"curl -s https://example.com\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gap: git ci -m x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git ci -m x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gap: declare -x FOO=1",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"declare -x FOO=1\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gap: python3 -c 'import os; os.system(\"git push\")'",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"python3 -c 'import os; os.system(\\\"git push\\\")'\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gap: bash -c 'git push'",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"bash -c 'git push'\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gap: ls | xargs git rm",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"ls | xargs git rm\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gap: eval 'git push'",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"eval 'git push'\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "ask: timeout $t git push",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"timeout $t git push\"}}",
+  "decision": "ask",
+  "part": "a wrapper's words are not plain text"
+ },
+ {
+  "name": "gap: tools/agent-workflow.sh release v1.2.3 AC1 arn x m",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"tools/agent-workflow.sh release v1.2.3 AC1 arn x m\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gap: sd a b *.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"sd a b *.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gap: sd a b AGENT?.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"sd a b AGENT?.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gap: cp /tmp/x A{GENTS,}.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cp /tmp/x A{GENTS,}.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gap: f=AGENTS; sd a b \"$f.md\"",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"f=AGENTS; sd a b \\\"$f.md\\\"\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gap: rsync -a /tmp/x/ ./",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"rsync -a /tmp/x/ ./\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "confirmed read background",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"go version\", \"run_in_background\": true}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "confirmed watch background",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"timeout 900 gh run watch 1 --exit-status\", \"run_in_background\": true}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gated background",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh run rerun 1\", \"run_in_background\": true}}",
+  "decision": "ask",
+  "part": "`gh run rerun` writes"
+ },
+ {
+  "name": "background flag",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"sleep 1\", \"run_in_background\": true}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "background build",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"./build.sh\", \"run_in_background\": true}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "background line yes",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git push\", \"run_in_background\": true}}",
+  "decision": "ask",
+  "part": "Background: yes."
+ },
+ {
+  "name": "background line no",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git push\"}}",
+  "decision": "ask",
+  "part": "Background: no."
+ },
+ {
+  "name": "more than four findings",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"git push; git commit -m x; gh api /x -X POST; gh pr create; git tag v1; git reset\"}}",
+  "decision": "ask",
+  "part": "- and 2 more"
+ },
+ {
+  "name": "monitor command",
+  "input": "{\"tool_name\": \"Monitor\", \"tool_input\": {\"command\": \"tail -f x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "monitor socket",
+  "input": "{\"tool_name\": \"Monitor\", \"tool_input\": {\"ws\": {\"url\": \"wss://x\"}}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "monitor gated",
+  "input": "{\"tool_name\": \"Monitor\", \"tool_input\": {\"command\": \"git push\"}}",
+  "decision": "ask",
+  "part": "Background: yes."
+ },
+ {
+  "name": "other tool: Read",
+  "input": "{\"tool_name\": \"Read\", \"tool_input\": {\"file_path\": \"/x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "other tool: Edit",
+  "input": "{\"tool_name\": \"Edit\", \"tool_input\": {\"file_path\": \"/x/AGENTS.md\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "other tool: Write",
+  "input": "{\"tool_name\": \"Write\", \"tool_input\": {\"file_path\": \"/x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "other tool: Agent",
+  "input": "{\"tool_name\": \"Agent\", \"tool_input\": {\"prompt\": \"x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "other tool: mcp__x__y",
+  "input": "{\"tool_name\": \"mcp__x__y\", \"tool_input\": {}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "standing grant: aws sts get-caller-identity",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws sts get-caller-identity\"}}",
+  "decision": "allow",
+  "part": ""
+ },
+ {
+  "name": "standing mixed: aws sts get-caller-identity",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws sts get-caller-identity; echo x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "standing grant: aws ec2 describe-instances",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws ec2 describe-instances\"}}",
+  "decision": "allow",
+  "part": ""
+ },
+ {
+  "name": "standing mixed: aws ec2 describe-instances",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws ec2 describe-instances; echo x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "standing grant: aws ssm get-command-invocation",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws ssm get-command-invocation\"}}",
+  "decision": "allow",
+  "part": ""
+ },
+ {
+  "name": "standing mixed: aws ssm get-command-invocation",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws ssm get-command-invocation; echo x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "standing grant: aws iam get-user",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws iam get-user\"}}",
+  "decision": "allow",
+  "part": ""
+ },
+ {
+  "name": "standing mixed: aws iam get-user",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws iam get-user; echo x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "standing grant: aws ssm get-parameter --name x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws ssm get-parameter --name x\"}}",
+  "decision": "allow",
+  "part": ""
+ },
+ {
+  "name": "standing mixed: aws ssm get-parameter --name x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws ssm get-parameter --name x; echo x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "standing grant: aws s3 ls",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws s3 ls\"}}",
+  "decision": "allow",
+  "part": ""
+ },
+ {
+  "name": "standing mixed: aws s3 ls",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws s3 ls; echo x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "standing grant: az account show",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"az account show\"}}",
+  "decision": "allow",
+  "part": ""
+ },
+ {
+  "name": "standing mixed: az account show",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"az account show; echo x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "standing grant: az account list",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"az account list\"}}",
+  "decision": "allow",
+  "part": ""
+ },
+ {
+  "name": "standing mixed: az account list",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"az account list; echo x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "standing grant: az vm list -o table",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"az vm list -o table\"}}",
+  "decision": "allow",
+  "part": ""
+ },
+ {
+  "name": "standing mixed: az vm list -o table",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"az vm list -o table; echo x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "standing grant: syncer ls",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"syncer ls\"}}",
+  "decision": "allow",
+  "part": ""
+ },
+ {
+  "name": "standing mixed: syncer ls",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"syncer ls; echo x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "standing grant: provisioner plan",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"provisioner plan\"}}",
+  "decision": "allow",
+  "part": ""
+ },
+ {
+  "name": "standing mixed: provisioner plan",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"provisioner plan; echo x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "standing grant: provisioner apply",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"provisioner apply\"}}",
+  "decision": "allow",
+  "part": ""
+ },
+ {
+  "name": "standing mixed: provisioner apply",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"provisioner apply; echo x\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "standing: aws s3api get-object --bucket x --key x /tmp/out",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws s3api get-object --bucket x --key x /tmp/out\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "standing: aws ssm get-parameter --name x --with-decryption",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws ssm get-parameter --name x --with-decryption\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "standing: az network dns record-set a add-record --resource-group x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"az network dns record-set a add-record --resource-group x\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "standing: aws sts get-caller-identity --endpoint-url https://example.invalid",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws sts get-caller-identity --endpoint-url https://example.invalid\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "standing: aws sts get-caller-identity --query file:///tmp/x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"aws sts get-caller-identity --query file:///tmp/x\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "standing: syncer add /tmp/AGENTS.md",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"syncer add /tmp/AGENTS.md\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "standing: syncer add -g /x/.config/agents/policy.json",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"syncer add -g /x/.config/agents/policy.json\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "standing: provisioner apply /opt/x/.local/share/codex/safety/guard.py",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"provisioner apply /opt/x/.local/share/codex/safety/guard.py\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "standing: az keyvault secret show -n x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"az keyvault secret show -n x\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "standing: syncer push /x/.config/claude/hooks/guard.py",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"syncer push /x/.config/claude/hooks/guard.py\"}}",
+  "decision": "allow",
+  "part": ""
+ },
+ {
+  "name": "standing: syncer st",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"syncer st\"}}",
+  "decision": "allow",
+  "part": ""
+ },
+ {
+  "name": "standing: syncer push notes.txt",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"syncer push notes.txt\"}}",
+  "decision": "allow",
+  "part": ""
+ },
+ {
+  "name": "standing: syncer rm /x/.config/claude/hooks/guard.py",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"syncer rm /x/.config/claude/hooks/guard.py\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "standing: syncer push /x/.config/claude/hooks/guard.py /x/a",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"syncer push /x/.config/claude/hooks/guard.py /x/a\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "standing: syncer push .claude/settings.json",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"syncer push .claude/settings.json\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "standing: syncer push /x/.config/claude/hooks/guard.py | tail -1",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"syncer push /x/.config/claude/hooks/guard.py | tail -1\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "gh api: gh api repos/o/r/releases/latest -q .tag_name",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api repos/o/r/releases/latest -q .tag_name\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gh api: gh api repos/o/r --jq .name",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api repos/o/r --jq .name\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gh api: gh api repos/o/r/releases --paginate",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api repos/o/r/releases --paginate\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gh api: gh api repos/o/r -H 'Accept: application/vnd.github.raw'",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api repos/o/r -H 'Accept: application/vnd.github.raw'\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gh api: gh api repos/o/r --header Accept:application/json",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api repos/o/r --header Accept:application/json\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gh api: gh api repos/o/r --cache 1h",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api repos/o/r --cache 1h\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gh api: gh api 'repos/o/r/contents/action.yml?ref=v7' -q .content",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api 'repos/o/r/contents/action.yml?ref=v7' -q .content\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gh api: gh api repos/o/r -q .x | head -3",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api repos/o/r -q .x | head -3\"}}",
+  "decision": "none",
+  "part": ""
+ },
+ {
+  "name": "gh api: gh api -X POST repos/o/r",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api -X POST repos/o/r\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "gh api: gh api -XPOST repos/o/r",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api -XPOST repos/o/r\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "gh api: gh api --method=POST repos/o/r",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api --method=POST repos/o/r\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "gh api: gh api repos/o/r -f a=b",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api repos/o/r -f a=b\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "gh api: gh api repos/o/r -fbody=x",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api repos/o/r -fbody=x\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "gh api: gh api repos/o/r -F a=b",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api repos/o/r -F a=b\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "gh api: gh api repos/o/r --field a=b",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api repos/o/r --field a=b\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "gh api: gh api repos/o/r --raw-field a=b",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api repos/o/r --raw-field a=b\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "gh api: gh api repos/o/r --input f",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api repos/o/r --input f\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "gh api: gh api repos/o/r --input=f",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api repos/o/r --input=f\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "gh api: gh api repos/o/r -H 'X-Other: y'",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api repos/o/r -H 'X-Other: y'\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "gh api: gh api repos/o/r -q",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api repos/o/r -q\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "gh api: gh api repos/o/r repos/o/s",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api repos/o/r repos/o/s\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "gh api: gh api graphql",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api graphql\"}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "extra field: gh api read",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"gh api repos/o/r -q .x\", \"other\": 1}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "extra field: protected push",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"syncer push /x/.config/claude/hooks/guard.py\", \"other\": 1}}",
+  "decision": "ask",
+  "part": ""
+ },
+ {
+  "name": "input: not JSON",
+  "input": "not json",
+  "decision": "ask",
+  "part": "could not read its input"
+ },
+ {
+  "name": "input: no tool name",
+  "input": "{\"tool_input\": {}}",
+  "decision": "ask",
+  "part": "could not read its input"
+ },
+ {
+  "name": "input: no command",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {}}",
+  "decision": "ask",
+  "part": "could not read its input"
+ },
+ {
+  "name": "input: command not text",
+  "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": [\"ls\"]}}",
+  "decision": "ask",
+  "part": "could not read its input"
+ },
+ {
+  "name": "input: no tool input",
+  "input": "{\"tool_name\": \"Bash\"}",
+  "decision": "ask",
+  "part": "could not read its input"
+ }
+]

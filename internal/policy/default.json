@@ -1,0 +1,57 @@
+{
+  "schema": "gard-policy-v1",
+  "freeze": {
+    "path": "~/.local/state/agents/freeze"
+  },
+  "git": {
+    "subcommands": ["am", "apply", "checkout", "cherry-pick", "clean", "commit", "config", "merge", "pull", "push", "rebase", "reset", "restore", "revert", "rm", "switch", "tag", "update-ref", "worktree"],
+    "stash": ["clear", "drop"],
+    "remote": ["add", "prune", "remove", "rename", "rm", "set-head", "set-url", "update"]
+  },
+  "gh": {
+    "groups": {
+      "cache": ["delete"],
+      "issue": ["close", "comment", "create", "delete", "edit", "lock", "merge", "ready", "reopen", "review", "unlock"],
+      "label": ["clone", "create", "delete", "edit"],
+      "pr": ["close", "comment", "create", "delete", "edit", "lock", "merge", "ready", "reopen", "review", "unlock"],
+      "release": ["archive", "clone", "create", "delete", "edit", "fork", "rename", "transfer", "upload"],
+      "repo": ["archive", "clone", "create", "delete", "edit", "fork", "rename", "transfer", "upload"],
+      "run": ["cancel", "delete", "rerun"],
+      "secret": ["delete", "remove", "set"],
+      "variable": ["delete", "set"],
+      "workflow": ["disable", "enable", "run"]
+    }
+  },
+  "release": {
+    "script": "build.sh",
+    "through": ["bash", "sh"],
+    "version": "v[0-9]+\\.[0-9]+\\.[0-9]+[A-Za-z]*"
+  },
+  "cloud": {
+    "tools": ["aws", "az"],
+    "aws_reads": ["describe-", "get-", "list-"],
+    "aws_s3_reads": ["ls"],
+    "az_reads": ["list", "show"],
+    "secret_reads": ["codeartifact get-authorization-token", "ecr get-login-password", "kms decrypt", "s3api get-object", "secretsmanager get-secret-value", "sts get-federation-token", "sts get-session-token"],
+    "secret_words": ["connection-string", "credential", "decrypt", "keys", "password", "secret", "token"],
+    "prompt_options": ["--endpoint-url", "--file", "--outfile", "--output-file", "--with-decryption"],
+    "file_values": ["file://", "fileb://", "@"]
+  },
+  "control": {
+    "patterns": ["agents\\.md", "claude/settings(\\.local)?\\.json", "claude/hooks", "\\.local/state/agents", "\\.config/agents", "codex/(safety|rules|hooks\\.json|config\\.toml)", "\\.config/gard", "(^|/)\\.gard(/|$)", "(^|/)gard/policy\\.json"],
+    "folder": "(^|/)(\\.claude|\\.config/claude)/?$",
+    "sensitive": ["agents\\.md", "(^|/)(\\.claude|\\.config/claude)(/|$)", "codex/(safety|rules|hooks\\.json|config\\.toml)", "\\.local/state/agents", "\\.config/agents", "\\.config/gard", "(^|/)\\.gard(/|$)", "(^|/)gard/policy\\.json"]
+  },
+  "wrappers": {
+    "command": [],
+    "env": ["-u", "--unset", "-C", "--chdir"],
+    "exec": ["-a"],
+    "nice": ["-n", "--adjustment"],
+    "nohup": [],
+    "time": [],
+    "timeout": ["-s", "--signal", "-k", "--kill-after"]
+  },
+  "confirmed": {
+    "families": ["gh-api-get", "gh-run-read", "git-config-get", "git-tag-list", "go-env", "go-version"]
+  }
+}

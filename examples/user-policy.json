@@ -1,0 +1,29 @@
+{
+  "schema": "gard-policy-v1",
+  "standing": {
+    "tools": [
+      {"name": "syncer", "path_subcommands": ["push"]}
+    ]
+  },
+  "confirmed": {
+    "forms": [
+      ["app", "-v"]
+    ]
+  },
+  "gates": [
+    {"words": ["deploy", ["prod", "staging"]], "reason": "approve a deployment"}
+  ],
+  "exemptions": [
+    {
+      "name": "app validation",
+      "origin": "(https://|git@)example\\.com[/:]owner/app(\\.git)?",
+      "script": "checks/validate.sh",
+      "forms": [
+        {"args": [{"one_of": ["quick", "full"]}], "background": "allowed"}
+      ]
+    }
+  ],
+  "log": {
+    "command": "hash"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "schema": "gard-policy-v1",
+  "standing": {
+    "tools": [
+      {"name": "provisioner"},
+      {"name": "syncer", "path_subcommands": ["push"]}
+    ]
+  },
+  "confirmed": {
+    "forms": [
+      ["app", "-v"],
+      ["~/.go/bin/app", "-v"]
+    ]
+  },
+  "exemptions": [
+    {
+      "name": "app release runner",
+      "origin": "(https://|ssh://git@|git@)example\\.com[/:]owner/app(\\.git)?/?",
+      "script": "tools/runner.sh",
+      "forms": [
+        {
+          "args": [
+            {"literal": "digest"},
+            {"pattern": "v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)"},
+            {"pattern": "direct|AC[1-9][0-9]*(\\+AC[1-9][0-9]*)*"},
+            {"pattern": "arn:aws:ec2:[a-z0-9-]+:[0-9]{12}:instance/i-[a-f0-9]+"},
+            {"pattern": "[^|\\r\\n\\x00]{1,80}"}
+          ],
+          "background": "forbidden"
+        },
+        {
+          "args": [
+            {"literal": "release"},
+            {"pattern": "v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)"},
+            {"pattern": "direct|AC[1-9][0-9]*(\\+AC[1-9][0-9]*)*"},
+            {"pattern": "arn:aws:ec2:[a-z0-9-]+:[0-9]{12}:instance/i-[a-f0-9]+"},
+            {"pattern": "[a-f0-9]{64}"},
+            {"pattern": "[^|\\r\\n\\x00]{1,80}"}
+          ],
+          "background": "required"
+        }
+      ]
+    },
+    {
+      "name": "app validation",
+      "origin": "(https://|ssh://git@|git@)example\\.com[/:]owner/app(\\.git)?/?",
+      "script": "checks/validate.sh",
+      "forms": [
+        {"args": [{"one_of": ["build", "quick", "sweep", "full"]}], "background": "allowed"}
+      ]
+    },
+    {
+      "name": "app consult",
+      "origin": "(https://|ssh://git@|git@)example\\.com[/:]owner/app(\\.git)?/?",
+      "script": "tools/consult.sh",
+      "forms": [
+        {
+          "args": [
+            {"literal": "ask"},
+            {"source": "\"claude:$CLAUDE_CODE_SESSION_ID\""},
+            {"literal": "codex"},
+            {"temp_file": {"roots": ["/private/tmp", "/private/var/folders"]}},
+            {"temp_file": {"roots": ["/private/tmp", "/private/var/folders"], "may_be_missing": true}}
+          ],
+          "background": "forbidden"
+        },
+        {
+          "args": [
+            {"literal": "ask"},
+            {"source": "\"codex:$CODEX_THREAD_ID\""},
+            {"literal": "claude"},
+            {"temp_file": {"roots": ["/private/tmp", "/private/var/folders"]}},
+            {"temp_file": {"roots": ["/private/tmp", "/private/var/folders"], "may_be_missing": true}}
+          ],
+          "background": "forbidden"
+        },
+        {"args": [{"literal": "end"}, {"source": "\"claude:$CLAUDE_CODE_SESSION_ID\""}], "background": "forbidden"},
+        {"args": [{"literal": "end"}, {"source": "\"codex:$CODEX_THREAD_ID\""}], "background": "forbidden"}
+      ]
+    }
+  ]
+}

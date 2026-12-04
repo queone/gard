@@ -1,0 +1,137 @@
+# gard
+
+gard guards a coding agent's tool calls with a small set of hard gates.
+It runs as Claude Code's `PreToolUse` hook.
+It denies every tool call while a freeze file exists.
+It sends each hard-gated shell command to your permission prompt, and it leaves every other call to Claude Code's
+own rules and auto mode.
+Codex support is planned.
+
+## Why
+
+An agent treats written rules as advice, and a rule added after a miss can be broken again within days.
+A hook that refuses holds.
+gard keeps that hook small: a few gates that always reach a person, and no prompt for routine work, because a gate
+that prompts all day trains a reflex yes.
+
+## Hard gates
+
+The built-in default policy holds these gates:
+
+- **Freeze**: while any entry exists at `~/.local/state/agents/freeze`, every tool call is denied.
+  Clear it from a terminal.
+- **Git writes**: `commit`, `push`, `tag`, `reset`, and the other subcommands that change a repository, after any
+  global options; `stash drop` and `stash clear`; branch deletion; and remote changes.
+- **GitHub writes**: the `gh` actions that write, such as `pr create` or `release create`, and every `gh api` call
+  other than one plain `GET` of one REST path.
+- **Release**: a path that ends in `build.sh`, run directly or through `bash` or `sh`, with a version first argument.
+- **Cloud**: an `aws` or `az` call other than a read with literal options.
+  A read that reveals a secret or writes a file still asks.
+- **Control paths**: a word that names an agent control file, such as an `AGENTS.md`, a Claude settings or hooks
+  file, the freeze folder, or a gard policy, outside a command that only reads it.
+  The gard policy paths include the folder of the user policy gard loads, wherever `XDG_CONFIG_HOME` points.
+- **Unreadable commands**: a command word that is not plain text, a syntax form gard does not know, or a command
+  the parser rejects.
+  So does a wrapper word or a `git` action that is not plain text, such as `timeout "$T" git push`, and
+  `env -S`.
+
+gard looks through plain wrappers such as `timeout`, `env`, and `nohup`, and checks every part of a chain, pipe,
+substitution, subshell, and loop.
+It treats a few read-only forms as confirmed, such as `git tag -l`, `git config --get KEY`, `go version`, and
+`gh run view`.
+
+A script or an interpreter can still run a gated action that gard never sees.
+A control path named relative to a folder that the command line changes to, as in `cd ~/.config && cp x gard/`,
+is not caught either.
+gard narrows what an agent does by accident; it is not a sandbox.
+
+## Install
+
+```sh
+go install github.com/queone/gard/cmd/gard@latest
+gard version
+```
+
+gard reads commands with its own pinned shell parser, so it needs no other program.
+
+## Register with Claude Code
+
+Merge [`examples/claude-settings.json`](examples/claude-settings.json) into your Claude Code user settings, and set
+the hook command to the path of your `gard` binary.
+The entry registers gard for every tool with `timeout` 10 and `onFailure` `"block"`, so Claude Code blocks a call
+when gard cannot start, times out, or prints invalid output.
+Its `permissions.ask` entries make Claude Code's own prompt cover edits of control files, since an edit tool call
+names no shell command.
+
+Restart Claude Code, then check one gated and one ordinary command:
+
+```sh
+gard check -- git push
+gard check -- ls -la
+```
+
+## Policies
+
+gard merges up to three policy files, all in the schema `gard-policy-v1`:
+
+1. The default policy, built into the binary, holds the gates above and no grant for any user.
+2. The user policy, `$XDG_CONFIG_HOME/gard/policy.json` or `~/.config/gard/policy.json`, is optional.
+   It may add standing tools, confirmed read forms, gates, control patterns, log settings, and exemptions.
+   [`examples/user-policy.json`](examples/user-policy.json) shows each part.
+3. The repository policy, `.gard/policy.json` at a repository's root, is optional and can only add gates:
+   command prefixes, variable-name prefixes, and control patterns.
+
+A user or repository policy that is unreadable, invalid, or of an unknown schema makes every call ask, and the
+reason names the file.
+`gard policy -d DIR` prints the merged policy for a folder.
+
+An exemption lets one script of one repository run without a prompt, in exact forms only.
+It names the repository by a pattern for its `origin` URL, the script's path, each argument's accepted form, and
+whether the call runs in the background.
+The working folder must be the repository's root, the script and every folder on its path must not be symlinks,
+and the command must carry no other word, wrapper, variable, redirect, or chain.
+The origin check identifies a checkout; it does not authenticate one, since an agent can edit `.git/config`.
+
+A standing tool runs without a prompt unless a word names a control path.
+A gate that the user or repository policy adds applies before any exempt, standing, or confirmed form passes.
+
+## Decision log
+
+gard appends one JSON line per decision to `$XDG_STATE_HOME/gard/decisions.jsonl`, or
+`~/.local/state/gard/decisions.jsonl`, and keeps the newest 10,000 lines.
+A line holds the time, agent, event, tool, repository root, decision, gates, and program names.
+By default the command shows only as an HMAC-SHA256 digest under a local key, `log.key`, beside the log.
+Set `"log": {"command": "full"}` or `"none"` in the user policy to change that.
+An `ask` line records that gard asked, never how you answered.
+A failed write never changes a decision.
+gard makes no network call and sends no telemetry.
+
+## Privacy
+
+This repository holds only generic code, a generic default policy, and placeholder test data.
+A test fails on a home path with a user folder, an email address outside the example domains, a cloud account id in
+an ARN, a GitHub owner other than the module's, and each word of an optional private word list,
+`$XDG_CONFIG_HOME/gard/private-words.txt`, one word per line.
+`./build.sh` and release validation run it before any tag or push.
+
+## Rollback
+
+To stop using gard, remove its entry from the `PreToolUse` hooks in your Claude Code settings, or point the entry
+back at your previous guard, and restart Claude Code.
+Removing gard's files is optional: without the hook entry, nothing runs them.
+
+## Governance
+
+Govna makes recurring programming ceremonies more effective and efficient by keeping settled intent, authority, scope, and proof reusable across phases and sessions. It automates deterministic mechanics while leaving decision-bearing choices and every gate with the Director.
+
+[`AGENTS.md`](AGENTS.md) states the working rules for human Directors and agent Operators.
+
+## AC Workflow
+
+An acceptance-criteria document defines one bounded change, its scope, and its tests. The short label AC refers both to that document and to the change it tracks.
+
+Use `Draft → Audit → Refine → Implement → Ratify → Package` for an active AC. Draft writes the document. Audit challenges it without edits. Refine resolves findings in the document. Implement makes and verifies the settled change. Ratify performs final acceptance review. Package prepares the accepted change for release. Lowercase phase names and `package`, `pack`, or `prep` carry the same workflow meanings. Ordinary coding phrases such as `build`, `prepare the build`, and `package the binary` do not advance the workflow.
+
+An explicit agent-mediated request to run `govna audit` also authorizes immediate Audit and Refine for one emitted or reused adoption AC. The executable performs only deterministic comparison and emission. The Operator pauses for every blocker, resumes Refine after each blocker is resolved, runs Pre-Implementation Verification, and stops before Implement. A clean result, a check-mode result, or a pre-emission failure enters no AC phase. A correction to the immutable AC requires a new audit emission.
+
+Audit, Refine, Implement, and Ratify target one eligible AC. The pending release batch contains every unpackaged AC whose implementation is present, including work still awaiting Ratify. Before another AC enters Implement, the Operator privately checks that the projected plus-joined references and a brief result summary can fit one 80-byte message; that calculation does not start Package. Package requires every pending member to be Ratified and targets the complete batch. Use `Package AC<N>+AC<M>` to establish a fitting multi-AC batch. Use standalone `Package`, `package`, `pack`, or `prep` after a complete batch is known. Prep rejects an oversized batch, a partial batch, and a smaller batch that would leave implemented work outside the release.
