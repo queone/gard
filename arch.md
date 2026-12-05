@@ -20,8 +20,10 @@ call to the harness's own rules. It appends one line per decision to a local log
 
 - `cmd/gard`: the command line: `hook claude`, `hook codex`, `rules codex`, `check`, `policy`, `help`, and
   `version`, with one help renderer
-- `internal/claude`: the Claude Code `PreToolUse` adapter: input, freeze, output, and the reason layout
-- `internal/codex`: the Codex `PreToolUse` and `PermissionRequest` adapter, and the `apply_patch` control gate
+- `internal/claude`: the Claude Code `PreToolUse` and `SessionStart` adapter: input, freeze, the file-edit control
+  gate, output, the session guidance, and the reason layout
+- `internal/codex`: the Codex `SessionStart`, `PreToolUse`, and `PermissionRequest` adapter, the `apply_patch`
+  control gate, and the session guidance
 - `internal/gate`: the engine: gates, wrappers, confirmed reads, standing forms, and exemptions
 - `internal/shell`: the pinned Bash parser, `mvdan.cc/sh/v3`, and the word helpers
 - `internal/policy`: the built-in default policy and the user and repository layers
@@ -50,14 +52,27 @@ call to the harness's own rules. It appends one line per decision to a local log
    the shell unchanged. Before the walk, a folder pass gives each word the folders it can be read in, from the
    working folder through `cd`, `pushd`, and `popd`; a relative word also counts joined to each of them. The pass
    keeps the folder before a `cd` possible except on the right side of its `&&`, walks loop bodies until no new
-   folder appears, and drops to the word as written past 8 folders or after a `cd` it cannot read.
-5. Each finding becomes one reason line, and the prompt shows them under the `gard:` tag.
+   folder appears, and drops to the word as written past 8 folders or after a `cd` it cannot read. A value pass,
+   built the same way, gives each argument the values the line gave each variable before it: literal assignments,
+   `for` lists, with each path a glob in the list matches, and `$(pwd)` resolve; in a value, any other command
+   substitution and an outside variable stand for unknown text, and arithmetic stands for a number. `read`,
+   `declare`, `local`, `printf -v`, `mapfile`, and `getopts` leave a variable unresolved, and past 8 values a
+   variable is unresolved too. A word that uses such a value, a brace, or a glob is checked as each text it expands
+   to, and a glob as each path it matches in each folder; an unresolved value outside a read asks, and past 256
+   texts or paths the word asks. A statement that only assigns names that change no later command, a `for` loop
+   whose name is safe, and `mkdir` leave the shell unchanged for the read rule. A plain glob argument to a read, or
+   a word whose resolved values are all known paths, counts as an operand when no text starts with `-`.
+5. Each finding becomes one reason line, and the prompt shows them under the `gard:` tag. An added gate with
+   `pass_last` makes no finding when the command's last word is a literal path that passes its `temp_file` check.
+   For a Write, Edit, MultiEdit, or NotebookEdit call, gard checks the path it writes, as written and joined to the
+   working folder, against the control paths, and asks when it names one or cannot be read.
 6. gard checks the freeze again before an allow, writes its log line, and prints the answer.
 
 Codex cannot show a prompt from a hook, so its gate has two halves. `gard rules codex` prints one native
 `prefix_rule` per gate a prefix can express, and Codex prompts for a command that starts with one as spelled.
 `gard hook codex` gives no decision for such a command, and denies every other gated spelling, shell write to a
-control path, and `apply_patch` edit of a control path. Each finding records whether a rule covers its command, and
+control path, and `apply_patch` edit of a control path. A gate with `pass_last` has no rule, and its finding is never
+native, so Codex denies each spelling that does not pass. Each finding records whether a rule covers its command, and
 the rules and that check come from one list, so they cannot drift apart. At `PermissionRequest`, gard approves only
 exempt forms, standing forms, confirmed reads, and non-release `build.sh` calls.
 
@@ -66,6 +81,8 @@ Codex loads its rules when a session starts, so the native check uses the rules 
 record under `codex-sessions` in its log folder: the rules when they match, or a stale mark. Other sources keep the
 record. A missing, stale, or expired record leaves no rule native, so every gated command fails closed.
 
+Every `SessionStart` answer, in both agents, carries a short guidance text in `additionalContext`, so the agent
+learns how the gates work there; the Codex text says that only the person edits a control file.
 Every `SessionStart` also checks project instruction sizes independently of rules freshness and the freeze.
 For an absolute working folder, the adapter walks from the nearest `.git` ancestor (or file-system root) down
 to that folder, selecting a non-empty `AGENTS.override.md` before `AGENTS.md` in each folder.

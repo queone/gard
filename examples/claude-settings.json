@@ -12,6 +12,17 @@
           }
         ]
       }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/go/bin/gard\" hook claude",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   },
   "permissions": {

@@ -2,6 +2,8 @@ package gate
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
@@ -22,10 +24,16 @@ func (e *engine) walk(node syntax.Node, exempt, covered bool) {
 		if !covered {
 			text := shell.Loose(n)
 			if !e.controlPath(text) {
-				text = e.joinedControl(n, text)
+				if kept := escapesKept(n.Parts); e.controlPath(kept) {
+					text = kept
+				} else {
+					text = e.joinedControl(n, text)
+				}
 			}
 			if text != "" {
 				e.add("control", fmt.Sprintf("a control path, %s, is named outside a command that only reads it", shell.Brief(text)))
+			} else {
+				e.expanded(n)
 			}
 		}
 	case *syntax.Assign:
@@ -158,7 +166,7 @@ func (e *engine) markNative(before int, direct bool, args []*syntax.Word) {
 	words, plain := shell.Words(args)
 	native := Native(e.rules, words, plain)
 	for i := before; i < len(e.found); i++ {
-		e.found[i].native = native && nativeGates[e.found[i].gate]
+		e.found[i].native = native && nativeGates[e.found[i].gate] && !e.found[i].local
 	}
 }
 
@@ -182,13 +190,24 @@ func (e *engine) gates(words []string, plain []bool, text string) {
 				break
 			}
 		}
-		if match {
-			reason := g.Reason
-			if reason == "" {
-				reason = "a gate of " + g.Source
-			}
-			e.add("gate", reason+": "+text)
+		if !match {
+			continue
 		}
+		reason := g.Reason
+		if reason == "" {
+			reason = "a gate of " + g.Source
+		}
+		if g.PassLast == nil {
+			e.add("gate", reason+": "+text)
+			continue
+		}
+		last := len(words) - 1
+		if last >= len(g.Words) && plain[last] && tempFile(words[last], g.PassLast) {
+			continue
+		}
+		// No Codex rule expresses the pass, so this finding is never native, even where another rule matches.
+		e.found = append(e.found, finding{gate: "gate", local: true, text: reason + ": " + text +
+			"; to pass, create the temporary folder in one call, then name its literal path last"})
 	}
 }
 
@@ -522,7 +541,7 @@ func (e *engine) reads(cmd syntax.Command) bool {
 		}
 		switch {
 		case !ok || !strings.HasPrefix(text, "-"):
-			if !shell.Operand(arg) {
+			if !shell.Operand(arg) && !e.globOperand(arg) && !e.valueOperand(arg) {
 				return false
 			}
 		case strings.HasPrefix(text, "--"):
@@ -543,14 +562,19 @@ func (e *engine) reads(cmd syntax.Command) bool {
 
 // quiet answers whether a command line changes nothing in the shell, so that each command name still runs the
 // program it names and no reader gets a new setting. It does when it holds only quiet node types, plain $name
-// expansions, and simple commands that set no variable and have a bare name in anyWords, safe, or neutral; a strict
-// name must also pass reads. Every other form could write a variable, a function, an alias, or a shell option.
+// expansions, statements that only assign safe names, for loops over a list with a safe name, and simple commands that set no variable and have a bare name
+// in anyWords, safe, or neutral; a strict name must also pass reads. Every other form could write a variable a
+// command depends on, a function, an alias, or a shell option.
 func (e *engine) quiet(node syntax.Node) bool {
 	switch n := node.(type) {
 	case *syntax.File, *syntax.Stmt, *syntax.Comment, *syntax.Redirect, *syntax.CaseItem, *syntax.Word,
 		*syntax.Assign, *syntax.ArrayExpr, *syntax.ArrayElem, *syntax.BinaryCmd, *syntax.Block, *syntax.Subshell,
 		*syntax.IfClause, *syntax.WhileClause, *syntax.CaseClause, *syntax.CmdSubst, *syntax.ProcSubst,
-		*syntax.DblQuoted, *syntax.SglQuoted, *syntax.Lit:
+		*syntax.DblQuoted, *syntax.SglQuoted, *syntax.Lit, *syntax.ForClause:
+	case *syntax.WordIter:
+		if !e.safeName(n.Name.Value) {
+			return false
+		}
 	case *syntax.ParamExp:
 		if n.Excl || n.Length || n.Width || n.IsSet || n.Flags != nil || n.NestedParam != nil || n.Index != nil ||
 			len(n.Subscripts) > 0 || len(n.Modifiers) > 0 || n.Slice != nil || n.Repl != nil || n.Names != 0 ||
@@ -558,7 +582,15 @@ func (e *engine) quiet(node syntax.Node) bool {
 			return false
 		}
 	case *syntax.CallExpr:
-		if len(n.Assigns) > 0 || len(n.Args) == 0 {
+		if len(n.Args) == 0 {
+			for _, assign := range n.Assigns {
+				if assign.Name == nil || !e.safeName(assign.Name.Value) {
+					return false
+				}
+			}
+			break
+		}
+		if len(n.Assigns) > 0 {
 			return false
 		}
 		name, ok := shell.Plain(n.Args[0], true)
@@ -582,4 +614,91 @@ func (e *engine) quiet(node syntax.Node) bool {
 		}
 	}
 	return true
+}
+
+// shellSettings names the variables that change how the shell finds, reads, or runs a later command, including the
+// lowercase arrays zsh ties to them.
+var shellSettings = set("PATH", "IFS", "CDPATH", "HOME", "ENV", "BASH_ENV", "PS4", "SHELLOPTS", "BASHOPTS", "GLOBIGNORE",
+	"path", "cdpath", "fpath", "manpath", "module_path")
+
+// safeName answers whether assigning a variable leaves later commands unchanged: it is no shell setting, matches no
+// policy variable prefix, and is not set in gard's environment, where a program a later command runs would read it.
+func (e *engine) safeName(name string) bool {
+	if shellSettings[name] || strings.HasPrefix(name, "BASH_") || strings.HasPrefix(name, "LD_") ||
+		strings.HasPrefix(name, "DYLD_") {
+		return false
+	}
+	for _, v := range e.p.Variables {
+		if strings.HasPrefix(name, v.Prefix) {
+			return false
+		}
+	}
+	_, inherited := os.LookupEnv(name)
+	return !inherited
+}
+
+// globOperand answers whether a plain glob word names only operands: each path it matches in each folder it can be
+// read in starts with no dash, so no match becomes an option. A glob whose folder gard cannot read is no operand.
+func (e *engine) globOperand(word *syntax.Word) bool {
+	if len(word.Parts) != 1 {
+		return false
+	}
+	lit, ok := word.Parts[0].(*syntax.Lit)
+	if !ok || !hasGlob(lit.Value) || strings.HasPrefix(lit.Value, "-") || strings.HasPrefix(lit.Value, "/") {
+		return false
+	}
+	dirs := e.places[word]
+	if len(dirs) == 0 {
+		return false
+	}
+	matches, over := globPaths(lit.Value, dirs)
+	if over {
+		return false
+	}
+	for _, match := range matches {
+		for _, dir := range dirs {
+			if rel, err := filepath.Rel(dir, match); err == nil && strings.HasPrefix(rel, "-") {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// valueOperand answers whether a word that uses values the line set names only operands: each text it can expand to
+// is known at its start, holds no active glob, and starts with no dash.
+func (e *engine) valueOperand(word *syntax.Word) bool {
+	at, ok := e.spots[word]
+	if !ok || at.value || !e.dynamic(word, at.env) {
+		return false
+	}
+	cands, open, over := e.expandWord(word, at.env)
+	if open || over || len(cands) == 0 {
+		return false
+	}
+	for _, c := range cands {
+		if c.glob || c.text == "" || strings.HasPrefix(c.text, "-") || strings.HasPrefix(c.text, "\x00") {
+			return false
+		}
+	}
+	return true
+}
+
+// escapesKept answers a word's loose text with each backslash as a NUL. Text that another program reads, such as a
+// heredoc for python, may follow a name with an escape such as \t, which ends the name there.
+func escapesKept(parts []syntax.WordPart) string {
+	var out strings.Builder
+	for _, part := range parts {
+		switch p := part.(type) {
+		case *syntax.Lit:
+			out.WriteString(strings.ReplaceAll(p.Value, `\`, "\x00"))
+		case *syntax.SglQuoted:
+			out.WriteString(strings.ReplaceAll(p.Value, `\`, "\x00"))
+		case *syntax.DblQuoted:
+			out.WriteString(escapesKept(p.Parts))
+		default:
+			out.WriteString("\x00")
+		}
+	}
+	return out.String()
 }

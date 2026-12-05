@@ -142,6 +142,14 @@ func TestExampleSettingsRegisterGard(t *testing.T) {
 					OnFailure string `json:"onFailure"`
 				} `json:"hooks"`
 			} `json:"PreToolUse"`
+			SessionStart []struct {
+				Matcher string `json:"matcher"`
+				Hooks   []struct {
+					Command   string `json:"command"`
+					Timeout   int    `json:"timeout"`
+					OnFailure string `json:"onFailure"`
+				} `json:"hooks"`
+			} `json:"SessionStart"`
 		} `json:"hooks"`
 		Permissions struct {
 			Ask []string `json:"ask"`
@@ -157,6 +165,13 @@ func TestExampleSettingsRegisterGard(t *testing.T) {
 	h := entry[0].Hooks[0]
 	if !strings.HasSuffix(h.Command, "gard\" hook claude") || h.Timeout != 10 || h.OnFailure != "block" {
 		t.Errorf("want gard hook claude with timeout 10 and onFailure block, got %+v", h)
+	}
+	start := settings.Hooks.SessionStart
+	if len(start) != 1 || start[0].Matcher != "" || len(start[0].Hooks) != 1 {
+		t.Fatalf("want one SessionStart entry for every source, got %+v", start)
+	}
+	if s := start[0].Hooks[0]; !strings.HasSuffix(s.Command, "gard\" hook claude") || s.Timeout != 10 || s.OnFailure != "" {
+		t.Errorf("want gard hook claude at session start with timeout 10 and no onFailure, got %+v", s)
 	}
 	if !slices.Contains(settings.Permissions.Ask, "Edit(//**/AGENTS.md)") || !slices.Contains(settings.Permissions.Ask, "Edit(~/.config/gard/**)") {
 		t.Errorf("the example lacks the control-file edit prompts: %v", settings.Permissions.Ask)
@@ -196,8 +211,9 @@ func TestHookCodexDeniesAnEvasiveSpelling(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(env["CODEX_HOME"], "rules/gard.rules"), []byte(rules), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if code, out, _ := invoke(t, start, env, "hook", "codex"); code != 0 || out != "" {
-		t.Errorf("a startup with matching rules: want no answer, got %d %q", code, out)
+	if code, out, _ := invoke(t, start, env, "hook", "codex"); code != 0 || strings.Contains(out, "systemMessage") ||
+		!strings.Contains(out, "additionalContext") {
+		t.Errorf("a startup with matching rules: want only the guidance, got %d %q", code, out)
 	}
 	if code, out, _ := invoke(t, plain, env, "hook", "codex"); code != 0 || out != "" {
 		t.Errorf("a plain git push: want no answer, got %d %q", code, out)

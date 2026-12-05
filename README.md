@@ -26,14 +26,32 @@ The built-in default policy holds these gates:
 - **Release**: a path that ends in `build.sh`, run directly or through `bash` or `sh`, with a version first argument.
 - **Cloud**: an `aws` or `az` call other than a read with literal options.
   A read that reveals a secret or writes a file still asks.
-- **Control paths**: a word that names an agent control file, such as an `AGENTS.md`, a Claude settings or hooks
-  file, the freeze folder, or a gard policy, outside a command that only reads it.
+- **Control paths**: a word that names an agent control file, such as a Claude settings or hooks file, the freeze
+  folder, or a gard policy, outside a command that only reads it.
+  Control files include every instruction file an agent loads: `AGENTS.md`, `AGENTS.override.md`, `CLAUDE.md`,
+  `CLAUDE.local.md`, the `rules`, `agents`, `skills`, `commands`, and `output-styles` folders under `.claude` or the
+  Claude config folder, Codex skills under `.agents/skills` or `/etc/codex/skills`, and Codex's `prompts` and `agents`
+  folders. A name that continues past `.md`, such as `AGENTS.md.tmpl`, is not one.
+  When `CODEX_HOME` or `CLAUDE_CONFIG_DIR` moves an agent's home, the same files under it count too.
   Each part of a `;`, `&&`, or `||` chain counts on its own while no earlier part can change what a command
   does, so `cat AGENTS.md && git status` reads, but `alias cat=sd; cat AGENTS.md` asks.
+  A `mkdir`, a statement that only assigns a variable, or a `for` loop changes nothing for this rule, so
+  `mkdir -p /tmp/x && cat AGENTS.md` and `for f in *.md; do wc -l "$f"; done` read; an assignment or loop name
+  that is a shell setting such as `PATH`, `IFS`, `CDPATH`, `HOME`, or `LD_*`, a name already in gard's
+  environment, or a name a policy gates still counts.
   The gard policy paths include the folder of the user policy gard loads, wherever `XDG_CONFIG_HOME` points.
   A relative word also counts in each folder the command can run in: the working folder, as changed by `cd`,
   `pushd`, and `popd`, so `cd ~/.config && cp x gard/` asks. A `cd` may fail, so the folder before it stays
   possible, except on the right side of its `&&`. A `cd` alone no longer asks; the writes after it do.
+  A read with a plain glob argument, such as `wc -l *.md`, still counts as a read when gard knows the folder and
+  no match starts with `-`.
+  A word built from pieces counts as each text it can expand to: braces, the values a variable got earlier in the
+  same command line, and a glob matched against the files in each folder, so `C=AGENTS; cat > $C.md`,
+  `cp x {AGENTS,x}.md`, and `cp x A*S.md` ask. In a value, a command substitution other than `$(pwd)` and an
+  outside variable stand for unknown text, a glob in a `for` list holds each path it matches, and arithmetic
+  stands for a number, so `C=$(cat list); cp x "$C"` passes and `C=$(cat list); cp x "$C/AGENTS.md"` asks. A variable set by `read`, `declare`, `local`, `printf -v`,
+  `mapfile`, or `getopts`, or given more than 8 values, asks where it is used outside a read.
+  A word that expands to more than 256 texts or paths asks.
 - **Unreadable commands**: a command word that is not plain text, a syntax form gard does not know, or a command
   the parser rejects.
   So does a wrapper word or a `git` action that is not plain text, such as `timeout "$T" git push`, and
@@ -45,7 +63,10 @@ It treats a few read-only forms as confirmed, such as `git tag -l`, `git config 
 `gh run view`.
 
 A script or an interpreter can still run a gated action that gard never sees.
-A relative path is checked as written only after a `cd` that gard cannot read, such as `cd "$DIR"` or `cd -`.
+A variable from outside the command line, such as an inherited one, is checked as written.
+A file that an instruction file imports, such as `@docs/x.md` in a `CLAUDE.md`, or that a protected name links to,
+is not a control path.
+A relative path or glob is checked as written only after a `cd` that gard cannot read, such as `cd "$DIR"` or `cd -`.
 gard does not follow `CDPATH` or symlinks, and checks a function body where it is declared, not where a later `cd`
 calls it.
 gard narrows what an agent does by accident; it is not a sandbox.
@@ -63,10 +84,13 @@ gard reads commands with its own pinned shell parser, so it needs no other progr
 
 Merge [`examples/claude-settings.json`](examples/claude-settings.json) into your Claude Code user settings, and set
 the hook command to the path of your `gard` binary.
-The entry registers gard for every tool with `timeout` 10 and `onFailure` `"block"`, so Claude Code blocks a call
-when gard cannot start, times out, or prints invalid output.
-Its `permissions.ask` entries make Claude Code's own prompt cover edits of control files, since an edit tool call
-names no shell command.
+The `PreToolUse` entry registers gard for every tool with `timeout` 10 and `onFailure` `"block"`, so Claude Code
+blocks a call when gard cannot start, times out, or prints invalid output.
+gard asks for a Write, Edit, MultiEdit, or NotebookEdit call whose path names a control file, and for one whose path
+it cannot read.
+The `SessionStart` entry, with `timeout` 10 and no `onFailure`, gives each session a short note on how the gates
+work; a failure there blocks nothing.
+Its `permissions.ask` entries keep Claude Code's own prompt on edits of the main control files as well.
 
 Restart Claude Code, then check one gated and one ordinary command:
 
@@ -101,6 +125,13 @@ The origin check identifies a checkout; it does not authenticate one, since an a
 
 A standing tool runs without a prompt unless a word names a control path.
 A gate that the user or repository policy adds applies before any exempt, standing, or confirmed form passes.
+A gate may take `pass_last` with one `temp_file` check: the gate then lets a call through when its last word is a
+literal path that passes the check, such as a fresh scratch folder.
+For example, `{"words": ["govna", "render"], "pass_last": {"temp_file": {"roots": ["/private/tmp"],
+"may_be_missing": true}}}` asks for `govna render .` but not for `govna render /private/tmp/x`.
+A variable that holds the path does not pass; create the folder in one call, then name its literal path.
+A gate with `pass_last` has no Codex rule, so Codex denies each call that does not pass.
+An older gard rejects a policy with `pass_last` and asks on every call, so update gard on each machine first.
 
 ## Decision log
 
@@ -133,6 +164,7 @@ A Codex hook cannot show a prompt, so gard guards Codex in two parts:
   `git -C x push`, every shell write to a control path, and every `apply_patch` edit that touches a control path.
   The reason says how to spell the command so Codex's own prompt applies.
   Codex makes no control-file edit; you make those edits yourself.
+- At every `SessionStart`, gard adds a short note to the session's context on how the gates work in Codex.
 
 Codex loads its rules when a session starts, so gard records the rules each session loaded.
 At a `SessionStart` from `startup`, gard compares the rules file with the current policy's rules, ignoring comment

@@ -2,6 +2,41 @@
 
 One section per release, newest first: what the release added, changed, removed, or deferred in the product, its design, and its code, and why. Governance, toolchain, and release mechanics stay in `CHANGELOG.md` and git. Settled design is in `arch.md`. Search it to learn why a release changed the product.
 
+## v0.5.0
+
+Added:
+- Every instruction file each agent loads is a control path: `AGENTS.md`, `AGENTS.override.md`, `CLAUDE.md`,
+  `CLAUDE.local.md`, and the rules, skills, agents, commands, prompts, and output-styles folders.
+- The Codex and Claude homes count wherever `CODEX_HOME` and `CLAUDE_CONFIG_DIR` point.
+- gard asks before a Claude Write, Edit, MultiEdit, or NotebookEdit call that writes a control path.
+- At every `SessionStart`, gard gives the agent short guidance on the files it protects, as model context.
+- gard checks each text a word can expand to: braces, values set earlier in the line, and globs matched per folder.
+- A word past 256 texts or paths asks.
+- A value from `read`, `declare`, `local`, `printf -v`, `mapfile`, or `getopts`, or past 8 values, asks outside a read.
+- An added gate can take `pass_last` with a `temp_file` check, so a literal temporary target passes.
+  Such a gate gets no Codex rule.
+
+Changed:
+- A name followed by a letter, digit, `.`, `_`, or `-`, such as `AGENTS.md.tmpl`, is no longer a control path.
+- `mkdir`, an assignment to a safe name, and a `for` loop with a safe name no longer make a later read ask.
+- A read with a glob argument, or with a resolved variable, counts as a read when no value starts with `-`.
+- In a value, a command substitution other than `$(pwd)` and an outside variable stand for unknown text.
+  Arithmetic stands for a number.
+- A glob that ends in `/` matches folders only.
+
+Deferred:
+- Files that an instruction file imports or links to stay unprotected; the cost of reading them on each call is unclear.
+
+Decisions:
+- The Director chose unknown text for substitutions over asking, since asking added 966 prompts in a replay.
+- The start of an instruction-file name stays unanchored, so `answer-claude.md` still asks.
+- `pass_last` accepts only a literal path; a variable never passes.
+
+Risks:
+- `C=$(echo AGENTS); cp x "$C.md"` gets no decision, as an outside variable does.
+- About 190 replayed calls still ask for unresolved values, mostly `while read` loops and long `for` lists.
+- A glob sees only files that exist when gard decides.
+
 ## v0.4.0
 
 Added:

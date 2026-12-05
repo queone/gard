@@ -64,17 +64,34 @@ func (w *world) start(source, id string) string {
 	if err != nil {
 		w.t.Fatal(err)
 	}
-	out := Handle(data, w.env(false))
-	if len(out) == 0 {
-		return ""
+	return startMessage(w.t, Handle(data, w.env(false)))
+}
+
+// startMessage checks that a SessionStart answer carries the session guidance, and answers its system message, or
+// nothing when it has none.
+func startMessage(t *testing.T, out []byte) string {
+	t.Helper()
+	var answer map[string]json.RawMessage
+	if err := json.Unmarshal(out, &answer); err != nil {
+		t.Fatalf("SessionStart output is not JSON: %q", out)
 	}
-	var answer struct {
-		Message string `json:"systemMessage"`
+	var specific map[string]string
+	if err := json.Unmarshal(answer["hookSpecificOutput"], &specific); err != nil || len(specific) != 2 ||
+		specific["hookEventName"] != SessionStart || specific["additionalContext"] != Guidance {
+		t.Fatalf("SessionStart output lacks the guidance: %q", out)
 	}
-	if err := json.Unmarshal(out, &answer); err != nil || answer.Message == "" {
-		w.t.Fatalf("SessionStart output is not a system message: %q", out)
+	var message string
+	if raw, ok := answer["systemMessage"]; ok {
+		if json.Unmarshal(raw, &message) != nil || message == "" {
+			t.Fatalf("SessionStart system message is not text: %q", out)
+		}
 	}
-	return answer.Message
+	for field := range answer {
+		if field != "hookSpecificOutput" && field != "systemMessage" {
+			t.Fatalf("SessionStart output has an extra field %s: %q", field, out)
+		}
+	}
+	return message
 }
 
 func (w *world) write(path string, data []byte) {
@@ -131,6 +148,10 @@ func (w *world) run(input any) (string, string) {
 	}
 	if answer.Output.Event == PermissionRequest {
 		return answer.Output.Request.Behavior, answer.Output.Request.Message
+	}
+	if answer.Output.Event == SessionStart {
+		startMessage(w.t, out)
+		return "none", ""
 	}
 	if answer.Output.Event != PreToolUse {
 		w.t.Fatalf("hook output names event %q", answer.Output.Event)
@@ -583,8 +604,8 @@ func TestSessionStartIgnoresTheFreezeAndLogsItsGate(t *testing.T) {
 		t.Fatal(err)
 	}
 	data, _ := json.Marshal(map[string]any{"hook_event_name": SessionStart, "session_id": "frozen", "source": "startup"})
-	if out := Handle(data, w.env(true)); len(out) != 0 {
-		t.Errorf("a SessionStart under a freeze: want no output, got %q", out)
+	if message := startMessage(t, Handle(data, w.env(true))); message != "" {
+		t.Errorf("a SessionStart under a freeze: want only the guidance, got %q", message)
 	}
 	if _, err := os.Stat(filepath.Join(w.state, "gard/codex-sessions/frozen.json")); err != nil {
 		t.Errorf("a SessionStart under a freeze: want a record, got %v", err)
@@ -616,15 +637,7 @@ func (w *world) sizeStart(cwd, source string) string {
 	if err != nil {
 		w.t.Fatal(err)
 	}
-	out := Handle(data, w.env(true))
-	if len(out) == 0 {
-		return ""
-	}
-	var answer map[string]string
-	if err := json.Unmarshal(out, &answer); err != nil || len(answer) != 1 || answer["systemMessage"] == "" {
-		w.t.Fatalf("want one systemMessage, got %s (%v)", out, err)
-	}
-	return answer["systemMessage"]
+	return startMessage(w.t, Handle(data, w.env(true)))
 }
 
 func TestInstructionSizeThresholdAndCombinedSize(t *testing.T) {
@@ -856,5 +869,45 @@ func TestARelativeWriteAfterCdIsDenied(t *testing.T) {
 	decision, reason := w.run(call(PreToolUse, "Bash", "cd ~/.config && cp x gard/", "/tmp"))
 	if decision != "deny" || !strings.Contains(strings.Join(strings.Fields(reason), " "), "a control path, ~/.config/gard") {
 		t.Errorf("want a control-path deny, got %s %q", decision, reason)
+	}
+}
+
+func TestInstructionFileWritesAreDenied(t *testing.T) {
+	w := newWorld(t, nil)
+	w.installRules()
+	w.start("startup", testSession)
+	for _, target := range []string{"AGENTS.override.md", "CLAUDE.md", "CLAUDE.local.md", ".claude/rules/a.md",
+		".agents/skills/a/SKILL.md", "~/.codex/AGENTS.override.md", "~/.codex/prompts/a.md", ".codex/agents/a.toml"} {
+		if decision, _ := w.run(call(PreToolUse, "Bash", "cp x "+target, "/tmp")); decision != "deny" {
+			t.Errorf("cp x %s: want deny, got %s", target, decision)
+		}
+	}
+	patch := "*** Begin Patch\n*** Add File: AGENTS.override.md\n+x\n*** End Patch\n"
+	if decision, _ := w.run(call(PreToolUse, "apply_patch", patch, "/tmp")); decision != "deny" {
+		t.Errorf("an apply_patch of AGENTS.override.md: want deny, got %s", decision)
+	}
+	if decision, _ := w.run(call(PreToolUse, "Bash", "sd a b AGENTS.md.tmpl", "/tmp")); decision != "none" {
+		t.Errorf("a template edit: want none, got %s", decision)
+	}
+}
+
+func TestPassLastGateIsDeniedUnlessItPasses(t *testing.T) {
+	root, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	user := `{"schema": "gard-policy-v1", "gates": [{"words": ["govna", "render"], "reason": "govna render writes files",
+		"pass_last": {"temp_file": {"roots": ["` + root + `"], "may_be_missing": true}}}, {"words": ["govna"], "reason": "govna"}]}`
+	w := newWorld(t, []byte(user))
+	w.installRules()
+	w.start("startup", testSession)
+	if decision, reason := w.run(call(PreToolUse, "Bash", "govna render "+root+"/x", "/tmp")); decision != "none" {
+		t.Errorf("a literal temporary target: want none, got %s %q", decision, reason)
+	}
+	for _, command := range []string{"govna render .", `S=$(mktemp -d); govna render "$S"`} {
+		decision, reason := w.run(call(PreToolUse, "Bash", command, "/tmp"))
+		if decision != "deny" || !strings.Contains(strings.Join(strings.Fields(reason), " "), "create the temporary folder in one call") {
+			t.Errorf("%s: want a deny naming the two-call form, got %s %q", command, decision, reason)
+		}
 	}
 }

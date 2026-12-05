@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -162,5 +163,60 @@ func write(t *testing.T, path, body string) {
 	}
 	if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestRelocatedAgentHomesAreProtected(t *testing.T) {
+	home := t.TempDir()
+	codexHome, claudeDir := filepath.Join(home, "tools/one"), "/opt/agent-two"
+	vars := map[string]string{"HOME": home, "CODEX_HOME": codexHome, "CLAUDE_CONFIG_DIR": claudeDir,
+		"XDG_CONFIG_HOME": filepath.Join(home, "config"), "XDG_STATE_HOME": filepath.Join(home, "state")}
+	p, err := Load(func(key string) string { return vars[key] }, home, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	matches := func(text string) bool {
+		for _, re := range p.Control {
+			if re.MatchString(text) {
+				return true
+			}
+		}
+		return false
+	}
+	for _, text := range []string{codexHome + "/prompts/a.md", "~/tools/one/AGENTS.override.md", "\x00/tools/one/config.toml",
+		claudeDir + "/CLAUDE.md", claudeDir + "/output-styles/a.md", claudeDir + "/settings.json", "/opt/agent-two/rules/x\x00"} {
+		if !matches(text) {
+			t.Errorf("%q: want a control path", text)
+		}
+	}
+	for _, text := range []string{codexHome + "/sessions/a.jsonl", claudeDir + "/projects/x/memory/MEMORY.md", "/opt/one/prompts/a.md"} {
+		if matches(text) {
+			t.Errorf("%q: want no control path", text)
+		}
+	}
+}
+
+func TestPassLastNeedsATempFileCheck(t *testing.T) {
+	load := func(body string) (*Policy, error) {
+		config := t.TempDir()
+		write(t, filepath.Join(config, "gard/policy.json"), body)
+		return Load(func(key string) string {
+			if key == "XDG_CONFIG_HOME" {
+				return config
+			}
+			return ""
+		}, t.TempDir(), "")
+	}
+	for _, body := range []string{
+		`{"schema": "gard-policy-v1", "gates": [{"words": ["govna", "render"], "pass_last": {}}]}`,
+		`{"schema": "gard-policy-v1", "gates": [{"words": ["govna", "render"], "pass_last": {"temp_file": {"roots": ["tmp"]}}}]}`,
+	} {
+		if _, err := load(body); err == nil || !strings.Contains(err.Error(), `gate "govna render"`) {
+			t.Errorf("%s: want an error naming the gate, got %v", body, err)
+		}
+	}
+	p, err := load(`{"schema": "gard-policy-v1", "gates": [{"words": ["govna", "render"], "pass_last": {"temp_file": {"roots": ["/private/tmp"], "may_be_missing": true}}}]}`)
+	if err != nil || len(p.Gates) != 1 || p.Gates[0].PassLast == nil || !p.Gates[0].PassLast.MayBeMissing {
+		t.Errorf("want a gate with its pass, got %+v %v", p, err)
 	}
 }

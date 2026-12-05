@@ -1,6 +1,7 @@
-// Package claude answers Claude Code's PreToolUse hook: it denies every tool call while a freeze file exists, sends
-// each hard-gated shell command to the Director's prompt, allows exempt and standing forms, and leaves every other
-// call to Claude Code's own rules.
+// Package claude answers Claude Code's PreToolUse and SessionStart hooks: it denies every tool call while a freeze
+// file exists, sends each hard-gated shell command and each file edit of a control path to the Director's prompt,
+// allows exempt and standing forms, and leaves every other call to Claude Code's own rules. At session start it
+// tells the agent how the gates work.
 package claude
 
 import (
@@ -33,7 +34,19 @@ type Env struct {
 	Log bool
 }
 
+// Guidance is what gard tells a Claude Code session about its gates when the session starts.
+const Guidance = "gard guards this session's tool calls. It asks the person before a git or GitHub write, a release, " +
+	"a cloud change, or a write to an agent control file: instruction files such as AGENTS.md and CLAUDE.md, agent " +
+	"settings, hooks, rules, skills, and gard's own policy. Change a control file only when the person asked for it, " +
+	"preferably with the file-edit tool, whose prompt shows a diff. Run a gated command alone, so its prompt shows only " +
+	"that command. Treat each prompt as the person's decision, and never work around a refusal."
+
+// fileTools names the field that holds the path each Claude Code file-edit tool writes.
+var fileTools = map[string]string{"Write": "file_path", "Edit": "file_path", "MultiEdit": "file_path",
+	"NotebookEdit": "notebook_path"}
+
 type payload struct {
+	Event     string                     `json:"hook_event_name"`
 	ToolName  *string                    `json:"tool_name"`
 	ToolInput map[string]json.RawMessage `json:"tool_input"`
 	Cwd       string                     `json:"cwd"`
@@ -41,6 +54,18 @@ type payload struct {
 
 // Handle answers one hook input with the hook output: a JSON decision, or nothing when gard makes no decision.
 func Handle(input []byte, env Env) (out []byte) {
+	var head payload
+	if json.Unmarshal(input, &head) == nil && head.Event == "SessionStart" {
+		if env.Log {
+			entry := logbook.Entry{Agent: "claude", Event: "SessionStart", Repo: policy.RepoRoot(head.Cwd),
+				Decision: gate.None, Gates: []string{"guidance"}}
+			_ = logbook.Write(logbook.Dir(env.Getenv, env.Home), entry, "", false, "hash")
+		}
+		out, _ = json.Marshal(map[string]any{"hookSpecificOutput": map[string]string{
+			"hookEventName": "SessionStart", "additionalContext": Guidance,
+		}})
+		return append(out, '\n')
+	}
 	result, tool, cwd, command, hasCommand, mode := decide(input, env)
 	if env.Log {
 		entry := logbook.Entry{Agent: "claude", Event: "PreToolUse", Tool: tool, Repo: policy.RepoRoot(cwd),
@@ -87,6 +112,9 @@ func decide(input []byte, env Env) (result gate.Result, tool, cwd, command strin
 		return gate.Result{Decision: gate.Ask, Gates: []string{"policy"}, Reason: err.Error()}, tool, cwd, "", false, mode
 	}
 	mode = merged.LogCommand
+	if field, ok := fileTools[tool]; ok {
+		return fileEdit(merged, tool, field, p.ToolInput, cwd), tool, cwd, "", false, mode
+	}
 	if tool != "Bash" && tool != "Monitor" {
 		return gate.Result{Decision: gate.None}, tool, cwd, "", false, mode
 	}
@@ -112,7 +140,7 @@ func decide(input []byte, env Env) (result gate.Result, tool, cwd, command strin
 	}
 	slices.Sort(fields)
 	result = gate.Decide(merged, gate.Request{
-		Tool: tool, Command: command, Background: background || tool == "Monitor", Fields: fields, Cwd: cwd,
+		Tool: tool, Command: command, Background: background || tool == "Monitor", Fields: fields, Cwd: cwd, Home: env.Home,
 	})
 	if result.Decision == gate.Allow {
 		if reason, frozen := Frozen(env.Home, defaults.FreezePath); frozen {
@@ -120,6 +148,25 @@ func decide(input []byte, env Env) (result gate.Result, tool, cwd, command strin
 		}
 	}
 	return result, tool, cwd, command, true, mode
+}
+
+// fileEdit asks for a file-edit tool call whose path names a control path, as written or joined to the working
+// folder, and for one whose path gard cannot read.
+func fileEdit(p *policy.Policy, tool, field string, input map[string]json.RawMessage, cwd string) gate.Result {
+	var path string
+	raw, ok := input[field]
+	if !ok || json.Unmarshal(raw, &path) != nil || path == "" {
+		return unreadable(fmt.Errorf("tool_input.%s is not text", field))
+	}
+	full := path
+	if !filepath.IsAbs(path) && filepath.IsAbs(cwd) {
+		full = filepath.Join(cwd, path)
+	}
+	if !gate.ControlPath(p, path) && !gate.ControlPath(p, full) {
+		return gate.Result{Decision: gate.None, Gates: []string{}, Programs: []string{tool}}
+	}
+	return gate.Result{Decision: gate.Ask, Gates: []string{"control"}, Programs: []string{tool},
+		Reason: fmt.Sprintf("\n- this %s call writes a control path, %s", tool, path)}
 }
 
 func unreadable(err error) gate.Result {

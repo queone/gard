@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -75,6 +76,8 @@ type Gate struct {
 	Words  [][]string
 	Reason string
 	Source string
+	// PassLast, when set, lets a call whose last word passes this check through the gate.
+	PassLast *TempFile
 	// Repo marks a gate of a repository policy, which no user-level Codex rule can express.
 	Repo bool
 }
@@ -177,8 +180,16 @@ type defaultFile struct {
 }
 
 type gateFile struct {
-	Words  []json.RawMessage `json:"words"`
-	Reason string            `json:"reason"`
+	Words    []json.RawMessage `json:"words"`
+	Reason   string            `json:"reason"`
+	PassLast *struct {
+		TempFile *tempFileFile `json:"temp_file"`
+	} `json:"pass_last"`
+}
+
+type tempFileFile struct {
+	Roots        []string `json:"roots"`
+	MayBeMissing bool     `json:"may_be_missing"`
 }
 
 type controlFile struct {
@@ -230,14 +241,11 @@ type formFile struct {
 }
 
 type slotFile struct {
-	Literal  *string  `json:"literal"`
-	OneOf    []string `json:"one_of"`
-	Pattern  *string  `json:"pattern"`
-	TempFile *struct {
-		Roots        []string `json:"roots"`
-		MayBeMissing bool     `json:"may_be_missing"`
-	} `json:"temp_file"`
-	Source *string `json:"source"`
+	Literal  *string       `json:"literal"`
+	OneOf    []string      `json:"one_of"`
+	Pattern  *string       `json:"pattern"`
+	TempFile *tempFileFile `json:"temp_file"`
+	Source   *string       `json:"source"`
 }
 
 // decode reads one JSON object strictly: unknown fields and trailing data are errors.
@@ -408,6 +416,8 @@ func Load(getenv func(string) string, home, cwd string) (*Policy, error) {
 	userPath := UserPath(getenv, home)
 	p.protect(filepath.Dir(userPath))
 	p.protect(SessionDir(getenv, home))
+	p.protectHome(getenv("CODEX_HOME"), home, codexHomeNames)
+	p.protectHome(getenv("CLAUDE_CONFIG_DIR"), home, claudeHomeNames)
 	if data, ok, err := read(userPath); err != nil {
 		return nil, &Error{File: userPath, Err: err}
 	} else if ok {
@@ -432,6 +442,29 @@ func Load(getenv func(string) string, home, cwd string) (*Policy, error) {
 // rewrite its own gates where that folder lies outside the default locations.
 func (p *Policy) protect(dir string) {
 	re := regexp.MustCompile("(?i)" + regexp.QuoteMeta(filepath.Clean(dir)) + "(/|$)")
+	p.Control = append(p.Control, re)
+	p.Sensitive = append(p.Sensitive, re)
+}
+
+// The instruction files, folders, settings, hooks, and rules an agent loads from its home folder.
+const (
+	codexHomeNames  = `(agents(\.override)?\.md|rules|prompts|agents|skills|safety|config\.toml|hooks\.json)`
+	claudeHomeNames = `(claude(\.local)?\.md|rules|agents|skills|commands|output-styles|hooks|settings(\.local)?\.json)`
+)
+
+// protectHome adds the files an agent loads from a home folder that an environment variable moved, so a home whose
+// path names neither agent stays protected. A home under the user's home folder matches by its path below it, so
+// the spellings with ~ and $HOME match too.
+func (p *Policy) protectHome(dir, home, names string) {
+	if dir == "" || !filepath.IsAbs(dir) {
+		return
+	}
+	dir = filepath.Clean(dir)
+	base := regexp.QuoteMeta(dir)
+	if rel, err := filepath.Rel(filepath.Clean(home), dir); err == nil && rel != "." && !strings.HasPrefix(rel, "..") {
+		base = "(^|/)" + regexp.QuoteMeta(rel)
+	}
+	re := regexp.MustCompile("(?i)" + base + "/" + names + "($|[^a-z0-9._-])")
 	p.Control = append(p.Control, re)
 	p.Sensitive = append(p.Sensitive, re)
 }
@@ -540,6 +573,15 @@ func (p *Policy) addGates(gates []gateFile, variables []string, control *control
 				return fmt.Errorf("gate word %s: use a word or a list of words", raw)
 			}
 		}
+		if g.PassLast != nil {
+			if g.PassLast.TempFile == nil {
+				return fmt.Errorf("gate %s: pass_last needs a temp_file check", gateName(gate.Words))
+			}
+			var err error
+			if gate.PassLast, err = buildTempFile(g.PassLast.TempFile); err != nil {
+				return fmt.Errorf("gate %s: pass_last: %w", gateName(gate.Words), err)
+			}
+		}
 		p.Gates = append(p.Gates, gate)
 	}
 	for _, prefix := range variables {
@@ -557,6 +599,28 @@ func (p *Policy) addGates(gates []gateFile, variables []string, control *control
 		p.Sensitive = append(p.Sensitive, patterns...)
 	}
 	return nil
+}
+
+// gateName answers a gate's words as one line for an error, each position's choices joined by a bar.
+func gateName(words [][]string) string {
+	parts := make([]string, len(words))
+	for i, choices := range words {
+		parts[i] = strings.Join(choices, "|")
+	}
+	return strconv.Quote(strings.Join(parts, " "))
+}
+
+// buildTempFile checks a temp_file check's roots: at least one, each a clean absolute path.
+func buildTempFile(t *tempFileFile) (*TempFile, error) {
+	if len(t.Roots) == 0 {
+		return nil, errors.New("a temp_file check needs at least one root")
+	}
+	for _, root := range t.Roots {
+		if !filepath.IsAbs(root) || filepath.Clean(root) != root {
+			return nil, fmt.Errorf("temp_file root %q must be a clean absolute path", root)
+		}
+	}
+	return &TempFile{Roots: t.Roots, MayBeMissing: t.MayBeMissing}, nil
 }
 
 func buildExemption(e exemptionFile) (Exemption, error) {
@@ -627,15 +691,10 @@ func buildSlot(s slotFile) (Slot, error) {
 	}
 	if s.TempFile != nil {
 		count++
-		if len(s.TempFile.Roots) == 0 {
-			return slot, errors.New("a temp_file slot needs at least one root")
+		var err error
+		if slot.TempFile, err = buildTempFile(s.TempFile); err != nil {
+			return slot, err
 		}
-		for _, root := range s.TempFile.Roots {
-			if !filepath.IsAbs(root) || filepath.Clean(root) != root {
-				return slot, fmt.Errorf("temp_file root %q must be a clean absolute path", root)
-			}
-		}
-		slot.TempFile = &TempFile{Roots: s.TempFile.Roots, MayBeMissing: s.TempFile.MayBeMissing}
 	}
 	if s.Source != nil {
 		count++

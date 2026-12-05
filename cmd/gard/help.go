@@ -32,7 +32,7 @@ type page struct {
 var mainPage = page{
 	usage: []string{"gard COMMAND [OPTIONS]"},
 	commands: []row{
-		{"hook claude", "Answer one Claude Code PreToolUse hook input on stdin; writes only the local log"},
+		{"hook claude", "Answer one Claude Code PreToolUse or SessionStart hook input on stdin; writes only the local log"},
 		{"hook codex", "Answer one Codex hook input on stdin; writes only session records and the local log"},
 		{"rules codex", "Print the Codex rules file for the default and user policies; changes no files"},
 		{"check COMMAND", "Print the decision for one shell command; changes no files"},

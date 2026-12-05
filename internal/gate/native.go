@@ -82,7 +82,7 @@ func Rules(p *policy.Policy) []Rule {
 	}
 	rules = append(rules, Rule{[][]string{tools}, "Approve the cloud or standing-tool call; gard approves reads and standing forms."})
 	for _, g := range p.Gates {
-		if g.Repo || len(g.Words) == 0 {
+		if g.Repo || g.PassLast != nil || len(g.Words) == 0 {
 			continue
 		}
 		var first []string

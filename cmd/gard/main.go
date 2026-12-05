@@ -17,7 +17,7 @@ import (
 	"github.com/queone/gard/internal/policy"
 )
 
-const programVersion = "0.4.0"
+const programVersion = "0.5.0"
 
 // maxInput bounds one hook input.
 const maxInput = 4 << 20
@@ -191,7 +191,7 @@ func check(args []string, stdout, stderr io.Writer, getenv func(string) string, 
 	}
 	command := strings.Join(rest, " ")
 	result := gate.Decide(p, gate.Request{Tool: "Bash", Command: command, Background: background,
-		Fields: []string{"command"}, Cwd: cwd})
+		Fields: []string{"command"}, Cwd: cwd, Home: home(getenv)})
 	fmt.Fprintf(stdout, "decision: %s\n", result.Decision)
 	fmt.Fprintf(stdout, "gates: %s\n", strings.Join(result.Gates, ", "))
 	if result.Reason != "" {
@@ -264,7 +264,12 @@ func showPolicy(args []string, stdout, stderr io.Writer, getenv func(string) str
 		v.Control = append(v.Control, strings.TrimPrefix(re.String(), "(?i)"))
 	}
 	for _, g := range p.Gates {
-		v.Gates = append(v.Gates, map[string]any{"words": g.Words, "reason": g.Reason, "source": g.Source})
+		gate := map[string]any{"words": g.Words, "reason": g.Reason, "source": g.Source}
+		if g.PassLast != nil {
+			gate["pass_last"] = map[string]any{"temp_file": map[string]any{"roots": g.PassLast.Roots,
+				"may_be_missing": g.PassLast.MayBeMissing}}
+		}
+		v.Gates = append(v.Gates, gate)
 	}
 	for _, variable := range p.Variables {
 		v.Variables = append(v.Variables, map[string]any{"prefix": variable.Prefix, "source": variable.Source})

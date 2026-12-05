@@ -39,6 +39,8 @@ type Request struct {
 	Background bool
 	Fields     []string
 	Cwd        string
+	// Home is the user's home folder, where a glob that starts with ~ or $HOME looks; empty skips such globs.
+	Home string
 	// Codex holds the values of the Codex-only fields a Codex request carries; it is nil for any other agent.
 	Codex map[string]string
 	// Rules, when not nil, replaces the policy's Codex rules for the native check: the rules a Codex session
@@ -60,6 +62,8 @@ type finding struct {
 	gate   string
 	text   string
 	native bool
+	// local marks a finding that no Codex rule can prompt for, so it is never native.
+	local bool
 }
 
 type engine struct {
@@ -67,6 +71,8 @@ type engine struct {
 	found  []finding
 	rules  []Rule
 	places map[*syntax.Word][]string
+	spots  map[*syntax.Word]spot
+	home   string
 }
 
 func (e *engine) add(gate, text string) {
@@ -86,6 +92,8 @@ func Decide(p *policy.Policy, req Request) Result {
 		e.rules = req.Rules
 	}
 	e.places = e.folders(file, req.Cwd)
+	e.home = req.Home
+	e.spots = e.values(file)
 	programs := Programs(p, file)
 	fields := true
 	for _, field := range req.Fields {

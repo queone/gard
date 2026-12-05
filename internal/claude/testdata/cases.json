@@ -1109,10 +1109,10 @@
   "part": "a control path"
  },
  {
-  "name": "ask: x=$(rg -c foo AGENTS.md)",
+  "name": "none: x=$(rg -c foo AGENTS.md)",
   "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"x=$(rg -c foo AGENTS.md)\"}}",
-  "decision": "ask",
-  "part": "a control path"
+  "decision": "none",
+  "part": ""
  },
  {
   "name": "ask: [[ -f AGENTS.md ]] && echo yes",
@@ -2609,16 +2609,16 @@
   "part": ""
  },
  {
-  "name": "gap: cp /tmp/x A{GENTS,}.md",
+  "name": "ask: cp /tmp/x A{GENTS,}.md",
   "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"cp /tmp/x A{GENTS,}.md\"}}",
-  "decision": "none",
-  "part": ""
+  "decision": "ask",
+  "part": "a control path, AGENTS.md"
  },
  {
-  "name": "gap: f=AGENTS; sd a b \"$f.md\"",
+  "name": "ask: f=AGENTS; sd a b \"$f.md\"",
   "input": "{\"tool_name\": \"Bash\", \"tool_input\": {\"command\": \"f=AGENTS; sd a b \\\"$f.md\\\"\"}}",
-  "decision": "none",
-  "part": ""
+  "decision": "ask",
+  "part": "a control path, AGENTS.md"
  },
  {
   "name": "gap: rsync -a /tmp/x/ ./",
@@ -2699,10 +2699,10 @@
   "part": ""
  },
  {
-  "name": "other tool: Edit",
+  "name": "file tool: Edit of an instruction file",
   "input": "{\"tool_name\": \"Edit\", \"tool_input\": {\"file_path\": \"/x/AGENTS.md\"}}",
-  "decision": "none",
-  "part": ""
+  "decision": "ask",
+  "part": "this Edit call writes a control path, /x/AGENTS.md"
  },
  {
   "name": "other tool: Write",

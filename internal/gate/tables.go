@@ -87,7 +87,7 @@ var (
 // only with their safe options.
 var (
 	neutral = set("cd", "pushd", "popd", "pwd", "true", "false", "sort", "uniq", "cut", "tr", "column", "sed", "awk", "tee", "date",
-		"basename", "dirname")
+		"basename", "dirname", "mkdir")
 	strict = set("[", "test", "printf")
 )
 

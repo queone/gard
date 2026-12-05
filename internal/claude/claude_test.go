@@ -526,3 +526,61 @@ func TestDecisionLog(t *testing.T) {
 		t.Errorf("a failed log write changed the decision: %s", out)
 	}
 }
+
+func TestFileEditToolsAskForControlPaths(t *testing.T) {
+	w := newWorld(t, nil)
+	edit := func(tool, field string, value any, cwd string) map[string]any {
+		return map[string]any{"tool_name": tool, "cwd": cwd, "tool_input": map[string]any{field: value}}
+	}
+	for _, c := range []struct {
+		tool, field string
+		value       any
+		cwd, want   string
+	}{
+		{"Write", "file_path", "/repo/CLAUDE.md", "/repo", "ask"},
+		{"Edit", "file_path", "/repo/AGENTS.override.md", "/repo", "ask"},
+		{"MultiEdit", "file_path", "/repo/.claude/rules/a.md", "/repo", "ask"},
+		{"NotebookEdit", "notebook_path", "/repo/.claude/skills/a/x.ipynb", "/repo", "ask"},
+		{"Write", "file_path", "AGENTS.md", "/repo", "ask"},
+		{"Write", "file_path", "policy.json", "/opt/x/.config/gard", "ask"},
+		{"Write", "file_path", "/repo/src/main.go", "/repo", "none"},
+		{"Edit", "file_path", "/repo/AGENTS.md.tmpl", "/repo", "none"},
+		{"Write", "file_path", 7, "/repo", "ask"},
+		{"Edit", "path", "/repo/x", "/repo", "ask"},
+		{"NotebookEdit", "file_path", "/repo/x.ipynb", "/repo", "ask"},
+	} {
+		decision, reason := w.run(edit(c.tool, c.field, c.value, c.cwd))
+		if decision != c.want {
+			t.Errorf("%s %v in %s: want %s, got %s %q", c.tool, c.value, c.cwd, c.want, decision, reason)
+		}
+	}
+	if _, reason := w.run(edit("Write", "file_path", "/repo/CLAUDE.md", "/repo")); !strings.Contains(reason, "this Write call writes a control path, /repo/CLAUDE.md") {
+		t.Errorf("want a reason naming the tool and path, got %q", reason)
+	}
+	if _, reason := w.run(edit("Write", "file_path", 7, "/repo")); !strings.Contains(reason, "could not read") {
+		t.Errorf("want an unreadable-input reason, got %q", reason)
+	}
+}
+
+func TestSessionStartGivesTheGuidanceAndLogsIt(t *testing.T) {
+	w := newWorld(t, nil)
+	for _, source := range []string{"startup", "resume", "clear", "compact"} {
+		input := `{"hook_event_name":"SessionStart","source":"` + source + `","cwd":"/repo"}`
+		var answer map[string]map[string]string
+		out := Handle([]byte(input), w.env(true))
+		if err := json.Unmarshal(out, &answer); err != nil || len(answer) != 1 {
+			t.Fatalf("%s: want one hookSpecificOutput, got %s (%v)", source, out, err)
+		}
+		if got := answer["hookSpecificOutput"]; got["hookEventName"] != "SessionStart" || got["additionalContext"] != Guidance {
+			t.Errorf("%s: want the guidance, got %v", source, got)
+		}
+	}
+	data, err := os.ReadFile(filepath.Join(w.state, "gard/decisions.jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
+	if len(lines) != 4 || !strings.Contains(lines[0], `"event":"SessionStart"`) || !strings.Contains(lines[0], `"guidance"`) {
+		t.Errorf("want one SessionStart log line per start, got %s", data)
+	}
+}

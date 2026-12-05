@@ -1,7 +1,7 @@
 // Package codex answers Codex's SessionStart, PreToolUse, and PermissionRequest hooks. A Codex hook cannot show a
 // prompt, so gard works beside Codex's native rules: a hard-gated command spelled so that a rule the session loaded
 // prompts for it gets no decision, and every other hard-gated spelling, control-path write, and control-file patch is
-// denied. At session start gard records the rules the session loaded. When Codex asks to run a command outside its
+// denied. At session start gard records the rules the session loaded and tells the agent how the gates work. When Codex asks to run a command outside its
 // sandbox, gard approves only exempt forms and bounded reads.
 package codex
 
@@ -39,6 +39,13 @@ type payload struct {
 	Source    string                     `json:"source"`
 }
 
+// Guidance is what gard tells a Codex session about its gates when the session starts.
+const Guidance = "gard guards this session's tool calls. Codex asks the person before a gated command in its plain " +
+	"spelling, such as git push or a release; gard denies every other spelling, so run a gated command alone and " +
+	"plainly. gard denies every edit of an agent control file, by shell command or apply_patch: instruction files " +
+	"such as AGENTS.md and AGENTS.override.md, agent settings, hooks, rules, skills, and gard's own policy. Ask the " +
+	"person to make such an edit. Never work around a denial."
+
 type outcome struct {
 	result     gate.Result
 	event      string
@@ -63,10 +70,13 @@ func Handle(input []byte, env claude.Env) []byte {
 	var answer any
 	switch {
 	case o.event == SessionStart:
-		if o.message == "" {
-			return nil
+		start := map[string]any{"hookSpecificOutput": map[string]string{
+			"hookEventName": SessionStart, "additionalContext": Guidance,
+		}}
+		if o.message != "" {
+			start["systemMessage"] = o.message
 		}
-		answer = map[string]string{"systemMessage": o.message}
+		answer = start
 	case o.result.Decision == gate.None:
 		return nil
 	case o.event == PermissionRequest:
@@ -163,11 +173,11 @@ func decide(input []byte, env claude.Env) (o outcome) {
 		background = string(raw) == "true"
 	}
 	if p.Event == PreToolUse {
-		o.result = preToolUse(merged, o.command, background, o.cwd, sessionRules(env, p.SessionID),
+		o.result = preToolUse(merged, o.command, background, o.cwd, env.Home, sessionRules(env, p.SessionID),
 			RulesPath(env.Getenv, env.Home))
 		return o
 	}
-	o.result = permission(merged, p.ToolInput, o.command, background, o.cwd)
+	o.result = permission(merged, p.ToolInput, o.command, background, o.cwd, env.Home)
 	if o.result.Decision == gate.Allow {
 		if reason, frozen := claude.Frozen(env.Home, defaults.FreezePath); frozen {
 			o.result = denied("freeze", reason)
@@ -178,8 +188,8 @@ func decide(input []byte, env claude.Env) (o outcome) {
 
 // preToolUse leaves a command to Codex when it reaches no gate, or only gates whose rule, among the rules the
 // session loaded, prompts for it as spelled; it denies every other gated command, since a Codex hook cannot ask.
-func preToolUse(p *policy.Policy, command string, background bool, cwd string, rules []gate.Rule, rulesPath string) gate.Result {
-	req := gate.Request{Tool: gate.CodexShell, Command: command, Background: background, Cwd: cwd, Rules: rules}
+func preToolUse(p *policy.Policy, command string, background bool, cwd, home string, rules []gate.Rule, rulesPath string) gate.Result {
+	req := gate.Request{Tool: gate.CodexShell, Command: command, Background: background, Cwd: cwd, Home: home, Rules: rules}
 	r := gate.Decide(p, req)
 	switch {
 	case r.Decision != gate.Ask:
@@ -201,7 +211,7 @@ func preToolUse(p *policy.Policy, command string, background bool, cwd string, r
 
 // permission approves an exempt form with only the fields it accepts, and a standing form, confirmed read, or
 // non-release build call that carries only a command and a description. Every other request is left to Codex.
-func permission(p *policy.Policy, input map[string]json.RawMessage, command string, background bool, cwd string) gate.Result {
+func permission(p *policy.Policy, input map[string]json.RawMessage, command string, background bool, cwd, home string) gate.Result {
 	fields := make([]string, 0, len(input))
 	codexValues := map[string]string{}
 	basic := true
@@ -218,7 +228,7 @@ func permission(p *policy.Policy, input map[string]json.RawMessage, command stri
 	}
 	slices.Sort(fields)
 	r := gate.Decide(p, gate.Request{Tool: "Bash", Command: command, Background: background, Fields: fields,
-		Cwd: cwd, Codex: codexValues})
+		Cwd: cwd, Home: home, Codex: codexValues})
 	exempt := len(r.Gates) == 1 && strings.HasPrefix(r.Gates[0], "exemption:")
 	switch {
 	case r.Decision == gate.Allow && (exempt || basic):
