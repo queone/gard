@@ -95,6 +95,27 @@ Integrated audit adoption is the only command-mediated phase exception. It can a
 - An exemption checks each argument on its own; the exempted script checks how its arguments relate.
 - The log is local and hashes commands under a local key by default; gard has no network code.
 
+## Authorization Principles
+
+gard aims at these principles. Each open gap is planned work in `plan.md`; once a gap closes, its design moves into
+the sections above and leaves this list.
+
+- Agents may run authorized, low-risk actions on their own; risk counts scope, reversibility, privilege, data
+  sensitivity, and external impact, not only read or write.
+- High-risk actions need explicit approval unless the Director's policy grants them in advance.
+- Authorization enforces least privilege, narrow scope, time limits, auditability, and revocability.
+- Prohibited actions are denied; unauthorized actions, and actions of uncertain scope or impact, escalate before
+  they run. A command the Director is said to have issued confers no authorization by itself.
+
+| Principle | How gard meets it today | Open gap |
+|---|---|---|
+| Low-risk work runs on its own; risk is weighed on several axes | A call that meets no gate gets no decision, so the harness decides. Gates are fixed categories: pushes and releases (external impact), branch and stash deletion (reversibility), cloud calls and secret reads (privilege, sensitivity), and agents' own control files (privilege). | No per-action risk weighing; read or write still drives control paths. Risky actions outside the gates, such as removing ordinary files, a `curl` POST, or a package install, fall to the harness. |
+| High-risk actions need approval unless policy grants them | Every gate asks in Claude Code; in Codex a plain spelling gets Codex's prompt and any other spelling is denied. Grants live only in the user policy: exact exemption forms, standing tools, and confirmed reads. A repository policy only adds gates. | Covers only the gate list. |
+| Least privilege, narrow scope, time limits, auditability, revocability | An exemption binds one checkout by `origin`, its root, one script, exact argument forms, and a background rule. A policy edit applies on the next call, the freeze stops every call, and stale Codex rules fail closed. Each decision is logged locally. | A standing grant passes a whole tool unless a word names a sensitive path. No grant expires. The log holds gard's decision, not the person's answer. A harness's own "always allow" rules persist outside gard. |
+| Prohibited actions are denied | The freeze denies every call; Codex denies what it cannot prompt for. | A policy cannot mark a gate as denied; in Claude Code, gard only asks. |
+| Unauthorized or uncertain actions escalate | Unreadable words, unknown syntax, parser failures, unclear wrappers, and unusable policies ask, or deny in Codex. | After a `cd` gard cannot read, a relative path is checked as written only, and a read after quiet commands passes. |
+| A Director-issued command is not authorization | gard sees only the command, never the conversation, so a claimed approval counts for nothing. | A release exemption trusts the agent to send the release only after the Director's keyword; gard cannot check that the keyword was sent. |
+
 ## Conventions
 
 - update this document when architecture or major workflow changes materially
