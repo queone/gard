@@ -203,6 +203,7 @@ Note: an agent cannot see the terminal width, so a terminal narrower than 120 co
 - Name each file in a review request by its path instead of pasting its content.
 - List settled decisions and resolved findings in each review request as settled.
 - Write the review request in chat for the Director to relay when `## Project Rules` names no consultation tool, or the named tool is missing or fails.
+- Recommend naming a consultation tool in `## Project Rules` when it names none and records no chat-relay choice.
 - Use each follow-up call only to send revisions or to clarify a finding.
 - Address every point that a review raises.
 - End each point one of three ways: apply it, explain the disagreement, or bring it to the Director as a decision.
@@ -228,6 +229,7 @@ Note: a review request's agent name is a claim, not a verified identity. Only th
 - Apply the same effective-implementation-scope principle to any other emitted-AC tool with Director-resolved routing decisions (e.g., `rm`'s Routing Decisions) — the named target is in scope once resolved, even when absent from `## In Scope`.
 - Stop when a request is ambiguous or the change is hard to reverse.
 - Ask for direction before proceeding.
+- Ask the Director to make an authorized edit that the harness denies.
 - Wait for explicit user request before preparing, executing, publishing, deploying, or distributing — including drafting commit messages, commit commands, version bumps, or release notes.
 - **Leave every `git commit` for the user to execute, except under `### Agent Release`.**
 - Add no attribution trailer to a drafted or agent-run commit or release message.
@@ -307,7 +309,7 @@ Note: this rule does not prohibit batching independent commands.
 - Enter Audit automatically when Draft completes the active AC with populated scope and acceptance tests.
 - Keep an unscoped stub paused until the Director scopes it.
 - Start each governed AC cycle in Audit when the AC is ready for adversarial review.
-- Challenge the AC, repository behavior, referenced documentation, scope, edge cases, omissions, testability, and restated or oversized AC text during Audit.
+- Challenge the AC, every path it needs, each durable side effect, referenced documentation, scope, edge cases, omissions, testability, and restated or oversized AC text during Audit.
 - Keep Audit non-mutating.
 - Pause after Audit until the Director requests Refine unless integrated audit adoption or eligible automatic Refine entry applies.
 - Enter Refine automatically when Audit completes with only advancement-eligible findings.
@@ -348,8 +350,8 @@ Note: this rule does not prohibit batching independent commands.
 - Re-enter Implement automatically when a decision re-entry is eligible.
 - Apply decision re-entry only after the Director authorizes Implement.
 - Prevent the exception and a decision re-entry from authorizing initial Implement, Audit, Ratify, Package, release preparation, publication, delegation, or commits.
-- Include tests, adversarial verification, and defect correction in Implement.
-- Run one exhaustive, non-mutating closure audit after Implement, validation, adversarial verification, and defect correction.
+- Include tests, adversarial verification of each Summary promise, and defect correction in Implement.
+- Run one exhaustive, non-mutating closure audit after validation and defect correction.
 - Keep the closure-audit working record in the active agent's session.
 - Keep the closure-audit working record out of chat replies.
 - Do not create a separate closure-audit artifact.
@@ -376,7 +378,7 @@ Note: this rule does not prohibit batching independent commands.
 - Reuse current closure-audit findings, acceptance-test dispositions, render evidence, and final validation during Ratify.
 - Prohibit a new scratch directory, canon render, build, or test solely to repeat current evidence.
 - Rerun applicable validation when Ratify evidence is missing or stale.
-- Perform the final review during the same Ratify turn.
+- Perform an adversarial final review, side effects included, during the same Ratify turn.
 - Complete Ratify in that turn when the review finds no issue.
 - Report a clean Ratify as its outcome sentence and the `Awaiting` line.
 - Add only new findings, corrections, and residual risks to that report.
@@ -447,7 +449,7 @@ Note: this rule does not prohibit batching independent commands.
 - Apply standalone `release` or `rel` to the same release batch as standalone Package.
 - Treat `release` or `rel` followed by a named batch as Package of that batch plus one agent-run release.
 - Stop before the release when Package fails or needs a Director decision.
-- Run the printed release command with `--yes` appended.
+- Run the printed release command with `--yes` appended as the whole shell command.
 - Run no other git or GitHub write under the keyword.
 - Retry nothing after a release failure.
 - Report the failure output and the printed recovery command to the Director.
@@ -536,7 +538,7 @@ Note: this rule does not prohibit batching independent commands.
 - Cite file paths, line numbers, and concrete behavior.
 - Open each finding above Nit with what could go wrong for the product, its users, or the work.
 - Follow each such effect with the cause, the evidence, and a recommendation or the applied correction.
-- Prioritize bugs, regressions, missing tests, and drift from documented behavior.
+- Prioritize bugs, regressions, missing tests, drift from documented behavior, and broken Summary promises as findings.
 - Treat AC-document ceremony issues as nits after implementation starts and release prep will delete the AC.
 - Prioritize defects that affect the delivered contract, implementation scope, tests, or release safety.
 - Report "no issues" directly when none are found.
@@ -549,7 +551,6 @@ Note: this rule does not prohibit batching independent commands.
 - Suppress routine repository labels, phase labels, phase mechanics, expected skips, duplicated status, and expected no-action confirmations.
 - Report suppressed workflow details only when exceptional or actionable.
 - Keep independently useful results, corrections, findings, and risks in separate bullets.
-- Avoid compressing independently useful facts with commas or semicolons.
 - Skip "What's in it", "Main conclusion", and "Next steps" headers unless asked.
 - Never prescribe commit, push, or release actions in Ratify.
 
@@ -665,3 +666,9 @@ Note: the Director triggers those actions; Ratify names what is pending.
 - Use product or vendor names only when an identifier names a real product-specific artifact or compatibility surface.
 
 ## Project Rules
+
+### Consultation
+
+- Apply these rules to each `consult` request.
+- Use `parle` as the consultation tool.
+- Send each review request to Codex unless the `consult` request names another agent.

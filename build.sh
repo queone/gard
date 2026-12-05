@@ -259,11 +259,10 @@ _build_signal_exit() { # $1=conventional signal exit status
   exit "$status"
 }
 
-# _no_package succeeds when the repository adopted Govna before its Go module
-# exists: no go.mod and no tracked or unignored .go file.
+# _no_package succeeds when the repository has no Go code yet: no tracked or
+# unignored .go file, with or without go.mod.
 _no_package() {
   local sources
-  [ ! -e go.mod ] || return 1
   git rev-parse --is-inside-work-tree >/dev/null 2>&1 || return 1
   sources=$(git ls-files -co --exclude-standard -- '*.go' 2>/dev/null) || return 1
   [ -z "$sources" ]
@@ -310,8 +309,8 @@ build_run() {
 
   if _no_package; then
     [ "${#targets[@]}" -eq 0 ] ||
-      { printf 'build: no Go module exists yet; run build without target names\n' >&2; return 2; }
-    printf '\n%s\n\n' "$(yel7 '==> Skip Go steps: no go.mod and no .go files yet')"
+      { printf 'build: no Go package exists yet; run build without target names\n' >&2; return 2; }
+    printf '\n%s\n\n' "$(yel7 '==> Skip Go steps: no .go files yet')"
     _markdown_checks || return 1
     local no_package_tag
     if no_package_tag=$(_next_patch_tag) && [ -n "$no_package_tag" ]; then

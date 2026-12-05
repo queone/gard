@@ -38,7 +38,7 @@ Delete this section when audit emitted none.
 
 ## Acceptance Tests
 
-Write one test per pass/fail behavior, each with its exact check: a command, file state, pattern, or output.
+Write one test per pass/fail behavior, with an exact check that fails without any fix it proves.
 Label each test `[Automated]` or `[Manual]` and `[Pre-release gate]` or `[Post-release verification]`.
 Prefer automated pre-release tests; use post-release only when automated regression coverage already gates the behavior class.
 
